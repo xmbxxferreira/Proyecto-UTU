@@ -1,0 +1,195 @@
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background-color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* Navbar Header styles */
+        header {
+            border-bottom: 2px solid #000000;
+            padding: 10px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo-text {
+            font-weight: bold;
+            font-size: 20px;
+            letter-spacing: 1px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+            align-items: center;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #000000;
+            font-size: 16px;
+        }
+
+        .search-icon {
+            font-size: 18px;
+            cursor: pointer;
+        }
+
+        /* Main Container split into Form and Logo */
+        .main-container {
+            display: flex;
+            flex: 1;
+            align-items: center;
+            justify-content: space-evenly;
+            padding: 40px;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* Left Side: Login Form */
+        .login-form-container {
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #000000;
+            font-size: 16px;
+            outline: none;
+        }
+
+        /* Captcha Box Mockup */
+        .captcha-box {
+            border: 2px solid #000000;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            width: 100%;
+        }
+
+        .captcha-box input[type="checkbox"] {
+            width: 25px;
+            height: 25px;
+            cursor: pointer;
+            border: 2px solid #000000;
+            accent-color: #000000;
+        }
+
+        .captcha-box label {
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            letter-spacing: 0.5px;
+        }
+
+        /* Submit Button */
+        .btn-submit {
+            display: block;
+            width: 160px;
+            padding: 10px;
+            border: 2px solid #000000;
+            background-color: #ffffff;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            text-align: center;
+            margin: 0 auto;
+            transition: background-color 0.2s;
+        }
+
+        button{
+            width: 100px;
+            border-style: hidden;
+            background-color: #ffffff;
+            
+        }
+
+        button:hover{
+            color: dodgerblue;
+        }
+        
+        .btn-submit:hover {
+            background-color: rgba(128, 128, 128, 0.133);
+            color: black;
+        }
+
+        /* Right Side: Logo Placeholder */
+        .logo-display-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .mock-logo-circle {
+            width: 350px;
+            height: 350px;
+            border: 15px solid #2c3e50;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background-color: #ffffff;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        /* Fallback text styles if you don't use an image right away */
+        .mock-logo-text-main {
+            font-size: 48px;
+            font-weight: bold;
+            color: #2980b9;
+            margin-bottom: 5px;
+        }
+
+        .mock-logo-text-sub {
+            font-size: 18px;
+            color: #2c3e50;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        /* Responsive Layout for smaller screens */
+        @media (max-width: 768px) {
+            .main-container {
+                flex-direction: column-reverse;
+                gap: 40px;
+                padding: 20px;
+            }
+            .mock-logo-circle {
+                width: 250px;
+                height: 250px;
+                border-width: 10px;
+            }
+            .mock-logo-text-main {
+                font-size: 36px;
+            }
+            .mock-logo-text-sub {
+                font-size: 14px;
+            }
+        }
+        
