@@ -1,0 +1,1 @@
+Este version es la primera iteración de nuestra programa final y contiene: inicio-, cierre-session, funcionalidad con BDD, usuarios y un index que funciona 100%.

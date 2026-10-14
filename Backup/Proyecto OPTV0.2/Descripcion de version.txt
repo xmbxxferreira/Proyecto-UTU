@@ -1,0 +1,1 @@
+Este versión es un continuación de la anterior y contiene la funcionalidad completa del panel de control agregada con varios diferente funciones del programa que requiere el manejo de un administrador. Hay diferentes permisos dependiente de tipo usuario, el administrador tiene la mayor funcionalidad de programa.

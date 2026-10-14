@@ -1,0 +1,1 @@
+Este version es de Alexander y funciona como borrador incial para nuestra programa. Contiene sistema de Sign up y Log in que funciona y esquema de "Dashboard".
