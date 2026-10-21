@@ -127,6 +127,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && verificarFormularioPanel() && ($esN
             $errorPanel = "Revisá el establecimiento, el RUT de 12 dígitos, el método de pago y las cuotas.";
         } elseif (!fechaValidaPanel($datos["fecha_factura"]) || !fechaValidaPanel($datos["hora"], "H:i")) {
             $errorPanel = "Ingresá una fecha y una hora válidas.";
+        } elseif ($datos["fecha_factura"] . " " . $datos["hora"] > date("Y-m-d H:i")) {
+            $errorPanel = "La fecha y hora de una factura emitida no pueden ser futuras.";
         }
         $consulta = $conexion->prepare("SELECT cedula_cliente FROM cliente WHERE cedula_cliente = ?");
         $consulta->bind_param("s", $datos["cedula_cliente"]);
@@ -239,7 +241,9 @@ require __DIR__ . "/partes/encabezado_panel.php";
     <?php $cantidadRegistros = count($listaFacturas); ?>
     <?php require __DIR__ . "/partes/encabezado_listado.php"; ?>
     <div class="bloque-filtros-panel">
-        <h3 class="titulo-filtros-panel">Buscar y filtrar</h3>
+        <h3 class="titulo-filtros-panel">
+            Buscar y filtrar
+        </h3>
         <form class="row g-3 align-items-end" method="get">
             <div class="col-md-8">
                 <label for="campo-buscar-factura" class="form-label">
@@ -260,7 +264,9 @@ require __DIR__ . "/partes/encabezado_panel.php";
     <?php require __DIR__ . "/partes/resumen_listado.php"; ?>
     <div class="table-responsive contenedor-tabla-panel" tabindex="0" role="region" aria-label="Listado de <?= escaparPanel($datosSeccionPanel['nombre']) ?>">
         <table class="table tabla-usuarios table-hover align-middle mb-0">
-            <caption class="visually-hidden"><?= escaparPanel($datosSeccionPanel["nombre"]) ?></caption>
+            <caption class="visually-hidden">
+                <?= escaparPanel($datosSeccionPanel["nombre"]) ?>
+            </caption>
             <thead>
                 <tr>
                     <th>
@@ -289,11 +295,11 @@ require __DIR__ . "/partes/encabezado_panel.php";
             <tbody>
                 <?php if (!$listaFacturas): ?>
                     <tr>
-<td colspan="7">
+                        <td colspan="7">
                             <?php require __DIR__ . "/partes/estado_vacio_panel.php"; ?>
                         </td>
                     </tr>
-                <?php endif; ?>
+                    <?php endif; ?>
                 <?php foreach ($listaFacturas as $fila): ?>
                     <tr>
                         <td>
@@ -342,112 +348,107 @@ require __DIR__ . "/partes/encabezado_panel.php";
                     </a>
                 </div>
                 <div class="modal-body">
+                    <?php require __DIR__ . "/partes/advertencias_panel.php"; ?>
                     <?php if ($errorPanel !== ''): ?>
-                        <div class="alert alert-danger">
-                            <?= escaparPanel($errorPanel) ?>
-                        </div>
+                    <div class="alert alert-danger">
+                        <?= escaparPanel($errorPanel) ?>
+                    </div>
                     <?php endif; ?>
                     <?php if ($mensajePanel !== ''): ?>
-                        <div class="alert alert-success">
-                            <?= escaparPanel($mensajePanel) ?>
-                        </div>
-                    <?php endif; ?>
-                    <form id="formulario-factura" method="post" action="facturas.php">
-                        <input type="hidden" name="token_panel" value="<?= escaparPanel($_SESSION['token_panel']) ?>">
-                        <input type="hidden" name="num_factura" value="<?= $numeroFactura ?>">
-                        <input type="hidden" name="accion" value="<?= $accion === 'eliminar_factura' ? 'eliminar_factura' : ($esNuevo ? 'agregar_factura' : 'guardar_factura') ?>">
-                        <?php if ($accion === 'eliminar_factura'): ?>
-                            <p>
-                                Se eliminarán esta factura y todas sus líneas. Los productos, servicios y registros clínicos se conservarán.
-                            </p>
-                            <label class="form-check">
-                                <input class="form-check-input" type="checkbox" name="confirmar" value="si" required>
-                                Confirmo la eliminación completa.
-                            </label>
-                            <button class="btn btn-danger mt-3" type="submit">
-                                Eliminar factura
-                            </button>
-                        <?php else: ?>
-                            <div class="row g-3">
-                                <div class="col-md-6">
-                                    <label for="selector-cliente-factura" class="form-label">
-                                        Cliente
-                                    </label>
-                                    <select id="selector-cliente-factura" class="form-select" name="cedula_cliente" required>
-                                        <option value="">
-                                            Seleccioná un cliente
-                                        </option>
-                                        <?php foreach ($listaClientes as $cliente): ?>
-                                            <option value="<?= escaparPanel($cliente['cedula_cliente']) ?>" <?= $datos['cedula_cliente'] === $cliente['cedula_cliente'] ? 'selected' : '' ?>>
-                                                <?= escaparPanel($cliente['nombre'] . ' · ' . $cliente['cedula_cliente']) ?>
-                                            </option>
-                                        <?php endforeach; ?>
-                                    </select>
-                                </div>
-                                <?php foreach (['nombre_veterinaria' => ['Establecimiento', 'text', 100], 'rut' => ['RUT', 'text', 12], 'fecha_factura' => ['Fecha', 'date', 10], 'hora' => ['Hora', 'time', 5], 'metodo_pago' => ['Método de pago', 'text', 30], 'cuotas' => ['Cantidad de cuotas', 'number', 9]] as $campo => $opciones): ?>
-                                    <div class="col-md-6">
-                                        <label for="campo-<?= $campo ?>" class="form-label">
-                                            <?= $opciones[0] ?>
-                                        </label>
-                                        <input id="campo-<?= $campo ?>" class="form-control" name="<?= $campo ?>" type="<?= $opciones[1] ?>" maxlength="<?= $opciones[2] ?>" <?= $campo === 'cuotas' ? 'min="1" step="1"' : '' ?> value="<?= escaparPanel($campo === 'hora' ? substr($datos[$campo], 0, 5) : $datos[$campo]) ?>" required>
-                                    </div>
-                                <?php endforeach; ?>
-                            </div>
-                            <?php if ($esNuevo): ?>
-                                <h3 class="h5 mt-4">
-                                    Primera línea
-                                </h3>
-                                <?php $lineaFormulario = ['id_detalle' => 0, 'sku_producto' => '', 'id_servicio' => '', 'cantidad' => '1', 'detalle' => '', 'precio_unitario' => '', 'iva' => '']; require __DIR__ . '/partes/campos_linea_factura.php'; ?>
+                    <div class="alert alert-success">
+                        <?= escaparPanel($mensajePanel) ?>
+                    </div>
                 <?php endif; ?>
-                                <button class="btn boton-sienra mt-3" type="submit">
-                                    <?= $esNuevo ? 'Crear factura con su primera línea' : 'Guardar datos generales' ?>
-                                </button>
-                            <?php endif; ?>
-                        </form>
-                        <?php if ($hayFactura && $accion !== 'eliminar_factura'): ?>
-                            <h3 class="h5 mt-4">
-                                Detalle de la factura
-                            </h3>
-                            <p>
-                                El total se calcula con cantidad × precio unitario × (1 + IVA / 100). No se modifica el stock desde este formulario.
-                            </p>
-                            <?php $lineas[] = ['id_detalle' => 0, 'sku_producto' => '', 'id_servicio' => '', 'cantidad' => '1', 'detalle' => '', 'precio_unitario' => '', 'iva' => '', 'total_linea' => 0]; ?>
-            <?php foreach ($lineas as $lineaFormulario): ?>
-                            <form class="border rounded p-3 mb-3" action="facturas.php" method="post">
-                                <input type="hidden" name="token_panel" value="<?= escaparPanel($_SESSION['token_panel']) ?>">
-                                <input type="hidden" name="num_factura" value="<?= $numeroFactura ?>">
-                                <input type="hidden" name="id_detalle" value="<?= (int) $lineaFormulario['id_detalle'] ?>">
-                                <h4 class="h6">
-                                    <?= (int) $lineaFormulario['id_detalle'] === 0 ? 'Agregar línea' : 'Línea ' . (int) $lineaFormulario['id_detalle'] . ' · Total $ ' . escaparPanel($lineaFormulario['total_linea']) ?>
-                                </h4>
-                                <?php require __DIR__ . '/partes/campos_linea_factura.php'; ?>
-                                <div class="d-flex flex-wrap gap-2 mt-3">
-                                    <button class="btn btn-sm boton-sienra" name="accion" value="guardar_linea" type="submit">
-                                        Guardar línea
-                                    </button>
-                                    <?php if ((int) $lineaFormulario['id_detalle'] > 0): ?>
-                                        <label class="form-check">
-                                            <input class="form-check-input" type="checkbox" name="confirmar" value="si">
-                                            Confirmar baja
-                                        </label>
-                                        <button class="btn btn-sm btn-outline-danger" name="accion" value="eliminar_linea" type="submit" formnovalidate>
-                                            Eliminar línea
-                                        </button>
-                                    <?php endif; ?>
+                <form id="formulario-factura" method="post" action="facturas.php">
+                    <input type="hidden" name="token_panel" value="<?= escaparPanel($_SESSION['token_panel']) ?>">
+                    <input type="hidden" name="num_factura" value="<?= $numeroFactura ?>">
+                    <input type="hidden" name="accion" value="<?= $accion === 'eliminar_factura' ? 'eliminar_factura' : ($esNuevo ? 'agregar_factura' : 'guardar_factura') ?>">
+                    <?php if ($accion === 'eliminar_factura'): ?>
+                        <p>
+                            Se eliminarán esta factura y todas sus líneas. Los productos, servicios y registros clínicos se conservarán.
+                        </p>
+                        <input type="hidden" name="confirmar" value="si">
+                        <button class="btn btn-danger mt-3" type="submit">
+                            Eliminar factura
+                        </button>
+                    <?php else: ?>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="selector-cliente-factura" class="form-label">
+                                    Cliente
+                                </label>
+                                <select id="selector-cliente-factura" class="form-select" name="cedula_cliente" required>
+                                    <option value="">
+                                        Seleccioná un cliente
+                                    </option>
+                                    <?php foreach ($listaClientes as $cliente): ?>
+                                        <option value="<?= escaparPanel($cliente['cedula_cliente']) ?>" <?= $datos['cedula_cliente'] === $cliente['cedula_cliente'] ? 'selected' : '' ?>>
+                                            <?= escaparPanel($cliente['nombre'] . ' · ' . $cliente['cedula_cliente']) ?>
+                                        </option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+                            <?php foreach (['nombre_veterinaria' => ['Establecimiento', 'text', 100], 'rut' => ['RUT', 'text', 12], 'fecha_factura' => ['Fecha', 'date', 10], 'hora' => ['Hora', 'time', 5], 'metodo_pago' => ['Método de pago', 'text', 30], 'cuotas' => ['Cantidad de cuotas', 'number', 9]] as $campo => $opciones): ?>
+                                <div class="col-md-6">
+                                    <label for="campo-<?= $campo ?>" class="form-label">
+                                        <?= $opciones[0] ?>
+                                    </label>
+                                    <input id="campo-<?= $campo ?>" class="form-control" name="<?= $campo ?>" type="<?= $opciones[1] ?>" maxlength="<?= $opciones[2] ?>" <?= $campo === 'cuotas' ? 'min="1" step="1"' : '' ?> value="<?= escaparPanel($campo === 'hora' ? substr($datos[$campo], 0, 5) : $datos[$campo]) ?>" required>
                                 </div>
-                            </form>
                             <?php endforeach; ?>
+                        </div>
+                        <?php if ($esNuevo): ?>
+                            <h3 class="h5 mt-4">
+                                Primera línea
+                            </h3>
+                            <?php $lineaFormulario = ['id_detalle' => 0, 'sku_producto' => '', 'id_servicio' => '', 'cantidad' => '1', 'detalle' => '', 'precio_unitario' => '', 'iva' => '']; require __DIR__ . '/partes/campos_linea_factura.php'; ?>
+                <?php endif; ?>
+                            <button class="btn boton-sienra mt-3" type="submit">
+                                <?= $esNuevo ? 'Crear factura con su primera línea' : 'Guardar datos generales' ?>
+                            </button>
+                        <?php endif; ?>
+                    </form>
+                    <?php if ($hayFactura && $accion !== 'eliminar_factura'): ?>
+                        <h3 class="h5 mt-4">
+                            Detalle de la factura
+                        </h3>
+                        <p>
+                            El total se calcula con cantidad × precio unitario × (1 + IVA / 100). No se modifica el stock desde este formulario.
+                        </p>
+                        <?php $lineas[] = ['id_detalle' => 0, 'sku_producto' => '', 'id_servicio' => '', 'cantidad' => '1', 'detalle' => '', 'precio_unitario' => '', 'iva' => '', 'total_linea' => 0]; ?>
+            <?php foreach ($lineas as $lineaFormulario): ?>
+                        <form class="border rounded p-3 mb-3" action="facturas.php" method="post">
+                            <input type="hidden" name="token_panel" value="<?= escaparPanel($_SESSION['token_panel']) ?>">
+                            <input type="hidden" name="num_factura" value="<?= $numeroFactura ?>">
+                            <input type="hidden" name="id_detalle" value="<?= (int) $lineaFormulario['id_detalle'] ?>">
+                            <h4 class="h6">
+                                <?= (int) $lineaFormulario['id_detalle'] === 0 ? 'Agregar línea' : 'Línea ' . (int) $lineaFormulario['id_detalle'] . ' · Total $ ' . escaparPanel($lineaFormulario['total_linea']) ?>
+                            </h4>
+                            <?php require __DIR__ . '/partes/campos_linea_factura.php'; ?>
+                            <div class="d-flex flex-wrap gap-2 mt-3">
+                                <button class="btn btn-sm boton-sienra" name="accion" value="guardar_linea" type="submit">
+                                    Guardar línea
+                                </button>
+                                <?php if ((int) $lineaFormulario['id_detalle'] > 0): ?>
+                                    <!-- La baja se confirma en una ventana independiente. -->
+                                    <button class="btn btn-sm btn-outline-danger" name="accion" value="eliminar_linea" type="submit" formnovalidate>
+                                        Eliminar línea
+                                    </button>
+                                <?php endif; ?>
+                            </div>
+                        </form>
+                        <?php endforeach; ?>
         <?php endif; ?>
-                        </div>
-                        <div class="modal-footer">
-                            <a class="btn boton-borde-sienra" href="facturas.php">
-                                Cerrar
-                            </a>
-                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <a class="btn boton-borde-sienra" href="facturas.php">
+                            Cerrar
+                        </a>
                     </div>
                 </div>
             </div>
-            <div class="modal-backdrop show">
-            </div>
-            <?php endif; ?>
+        </div>
+        <div class="modal-backdrop show">
+        </div>
+        <?php endif; ?>
 <?php require __DIR__ . "/partes/pie_panel.php"; ?>

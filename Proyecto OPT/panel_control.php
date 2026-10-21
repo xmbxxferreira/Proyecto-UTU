@@ -134,7 +134,9 @@ foreach ($listaUsuarios as $usuario) {
     <?php $cantidadRegistros = count($listaUsuariosFiltrados); ?>
     <?php require __DIR__ . "/partes/encabezado_listado.php"; ?>
     <div class="bloque-filtros-panel">
-        <h3 class="titulo-filtros-panel">Buscar y filtrar</h3>
+        <h3 class="titulo-filtros-panel">
+            Buscar y filtrar
+        </h3>
         <form id="formulario-filtros-usuarios" class="row g-3 align-items-end" action="panel_control.php" method="get">
             <div class="col-12 col-lg-5">
                 <label class="form-label" for="campo-busqueda-usuarios">
@@ -180,7 +182,9 @@ foreach ($listaUsuarios as $usuario) {
     <!-- Tabla con los resultados. -->
     <div class="table-responsive contenedor-tabla-panel" tabindex="0" role="region" aria-label="Listado de <?= escaparPanel($datosSeccionPanel['nombre']) ?>">
         <table id="tabla-usuarios" class="table tabla-usuarios table-hover align-middle mb-0">
-            <caption class="visually-hidden"><?= escaparPanel($datosSeccionPanel["nombre"]) ?></caption>
+            <caption class="visually-hidden">
+                <?= escaparPanel($datosSeccionPanel["nombre"]) ?>
+            </caption>
             <thead>
                 <tr>
                     <th>
@@ -206,7 +210,7 @@ foreach ($listaUsuarios as $usuario) {
             <tbody>
                 <?php if ($listaUsuariosFiltrados === []): ?>
                     <tr>
-<td colspan="6">
+                        <td colspan="6">
                             <?php require __DIR__ . "/partes/estado_vacio_panel.php"; ?>
                         </td>
                     </tr>
@@ -263,6 +267,7 @@ foreach ($listaUsuarios as $usuario) {
                     </div>
                     <form id="formulario-eliminar-usuario" method="post" action="panel_control.php">
                         <div class="modal-body">
+                            <?php require __DIR__ . "/partes/advertencias_panel.php"; ?>
                             <p>
                                 ¿Querés eliminar a
                                 <strong>

@@ -74,6 +74,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && verificarFormularioPanel()) {
         if ((int) $datos["cantidad_disponible"] > (int) $datos["cantidad_recibida"]) {
             $errorPanel = "La cantidad disponible no puede superar la recibida.";
         }
+        if (fechaValidaPanel($datos["fecha_envio"]) && fechaValidaPanel($datos["fecha_vencimiento"]) && $datos["fecha_vencimiento"] < $datos["fecha_envio"]) {
+            agregarAdvertenciaPanel("El lote venció antes de la fecha de envío indicada. Revisá las fechas; el registro se puede guardar.");
+        }
 
         if ($errorPanel === "") {
             $datos["fecha_vencimiento"] = $datos["fecha_vencimiento"] === "" ? null : $datos["fecha_vencimiento"];
@@ -98,6 +101,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && verificarFormularioPanel()) {
                 }
                 $consulta->execute();
                 $consulta->close();
+                if ($datos["fecha_vencimiento"] !== null && $datos["fecha_vencimiento"] < date("Y-m-d")) {
+                    agregarAdvertenciaPanel("El lote de producto ya está vencido. Se guardó el registro igualmente.");
+                }
                 terminarPanel("lotes_productos.php", "El registro se guardó correctamente.");
             } catch (mysqli_sql_exception $error) {
                 $errorPanel = "No se pudo guardar. Revisá que los datos no estén repetidos y que sus relaciones existan.";
@@ -119,121 +125,142 @@ while ($fila = $resultado->fetch_assoc()) {
     }
 }
 
+// El vencimiento se informa, pero no impide registrar ni corregir el lote.
+if (fechaValidaPanel((string) ($datos["fecha_vencimiento"] ?? "")) && $datos["fecha_vencimiento"] < date("Y-m-d")) {
+    agregarAdvertenciaPanel("Este lote ya está vencido. Podés conservar o modificar su registro.");
+}
 require __DIR__ . "/partes/encabezado_panel.php";
 ?>
 <section class="tarjeta-interna">
     <?php $cantidadRegistros = count($listaRegistros); ?>
     <?php require __DIR__ . "/partes/encabezado_listado.php"; ?>
     <?php if (!$listaProductos || !$listaProveedores): ?>
-        <div class="aviso-listado-panel">
-            Para registrar un lote necesitás un <a href="productos.php">producto</a> y un <a href="proveedores.php">proveedor</a> registrados.
-        </div>
-    <?php endif; ?>
-    <div class="bloque-filtros-panel">
-        <h3 class="titulo-filtros-panel">Buscar y filtrar</h3>
-        <form id="formulario-busqueda-lotes-productos" method="get" action="lotes_productos.php" class="row g-3 align-items-end">
-            <div class="col-md-8">
-                <label class="form-label" for="campo-busqueda">
-                    Buscar lote
-                </label>
-                <input id="campo-busqueda" name="busqueda" type="search" class="form-control" value="<?= escaparPanel($textoBusqueda) ?>" placeholder="Producto, lote, proveedor o fecha">
-            </div>
-            <div class="col-6 col-md-2 d-grid">
-                <button class="btn boton-sienra" type="submit">
-                    Filtrar
-                </button>
-            </div>
-            <div class="col-6 col-md-2 d-grid">
-                <a class="btn boton-borde-sienra" href="lotes_productos.php">
-                    Limpiar
-                </a>
-            </div>
-        </form>
+    <div class="aviso-listado-panel">
+        Para registrar un lote necesitás un
+        <a href="productos.php">
+            producto
+        </a>
+        y un
+        <a href="proveedores.php">
+            proveedor
+        </a>
+        registrados.
     </div>
-    <?php require __DIR__ . "/partes/resumen_listado.php"; ?>
-    <div class="table-responsive contenedor-tabla-panel" tabindex="0" role="region" aria-label="Listado de <?= escaparPanel($datosSeccionPanel['nombre']) ?>">
-        <table class="table tabla-usuarios table-hover align-middle mb-0">
-            <caption class="visually-hidden"><?= escaparPanel($datosSeccionPanel["nombre"]) ?></caption>
-            <thead>
+<?php endif; ?>
+<div class="bloque-filtros-panel">
+    <h3 class="titulo-filtros-panel">
+        Buscar y filtrar
+    </h3>
+    <form id="formulario-busqueda-lotes-productos" method="get" action="lotes_productos.php" class="row g-3 align-items-end">
+        <div class="col-md-8">
+            <label class="form-label" for="campo-busqueda">
+                Buscar lote
+            </label>
+            <input id="campo-busqueda" name="busqueda" type="search" class="form-control" value="<?= escaparPanel($textoBusqueda) ?>" placeholder="Producto, lote, proveedor o fecha">
+        </div>
+        <div class="col-6 col-md-2 d-grid">
+            <button class="btn boton-sienra" type="submit">
+                Filtrar
+            </button>
+        </div>
+        <div class="col-6 col-md-2 d-grid">
+            <a class="btn boton-borde-sienra" href="lotes_productos.php">
+                Limpiar
+            </a>
+        </div>
+    </form>
+</div>
+<?php require __DIR__ . "/partes/resumen_listado.php"; ?>
+<div class="table-responsive contenedor-tabla-panel" tabindex="0" role="region" aria-label="Listado de <?= escaparPanel($datosSeccionPanel['nombre']) ?>">
+    <table class="table tabla-usuarios table-hover align-middle mb-0">
+        <caption class="visually-hidden">
+            <?= escaparPanel($datosSeccionPanel["nombre"]) ?>
+        </caption>
+        <thead>
+            <tr>
+                <th>
+                    Identificador
+                </th>
+                <th>
+                    Lote
+                </th>
+                <th>
+                    Producto
+                </th>
+                <th>
+                    Proveedor
+                </th>
+                <th>
+                    Recibida
+                </th>
+                <th>
+                    Disponible
+                </th>
+                <th>
+                    Envío
+                </th>
+                <th>
+                    Vencimiento
+                </th>
+                <th>
+                    Acciones
+                </th>
+            </tr>
+        </thead>
+        <tbody>
+            <?php if (!$listaRegistros): ?>
                 <tr>
-                    <th>
-                        Identificador
-                    </th>
-                    <th>
-                        Lote
-                    </th>
-                    <th>
-                        Producto
-                    </th>
-                    <th>
-                        Proveedor
-                    </th>
-                    <th>
-                        Recibida
-                    </th>
-                    <th>
-                        Disponible
-                    </th>
-                    <th>
-                        Envío
-                    </th>
-                    <th>
-                        Vencimiento
-                    </th>
-                    <th>
-                        Acciones
-                    </th>
+                    <td colspan="9">
+                        <?php require __DIR__ . "/partes/estado_vacio_panel.php"; ?>
+                    </td>
                 </tr>
-            </thead>
-            <tbody>
-                <?php if (!$listaRegistros): ?>
-                    <tr>
-<td colspan="9">
-                            <?php require __DIR__ . "/partes/estado_vacio_panel.php"; ?>
-                        </td>
-                    </tr>
                 <?php endif; ?>
                 <?php foreach ($listaRegistros as $registro): ?>
-                    <tr>
-                        <td>
-                            <?= escaparPanel($registro["id_lote_producto"]) ?>
-                        </td>
-                        <td>
-                            <?= escaparPanel($registro["numero_lote"] ?? "Sin especificar") ?>
-                        </td>
-                        <td>
-                            <?= escaparPanel($registro["producto"] ?? "Sin especificar") ?>
-                        </td>
-                        <td>
-                            <?= escaparPanel($registro["proveedor"] ?? "Sin especificar") ?>
-                        </td>
-                        <td>
-                            <?= escaparPanel($registro["cantidad_recibida"] ?? "Sin especificar") ?>
-                        </td>
-                        <td>
-                            <?= escaparPanel($registro["cantidad_disponible"] ?? "Sin especificar") ?>
-                        </td>
-                        <td>
-                            <?= escaparPanel($registro["fecha_envio"] ?? "Sin especificar") ?>
-                        </td>
-                        <td>
-                            <?= escaparPanel($registro["fecha_vencimiento"] ?? "Sin especificar") ?>
-                        </td>
-                        <td>
-                            <div class="d-flex gap-2">
-                                <a class="btn btn-sm boton-borde-sienra" href="lotes_productos.php?editar=<?= (int) $registro["id_lote_producto"] ?>">
-                                    Modificar
-                                </a>
-                                <a class="btn btn-sm btn-outline-danger" href="lotes_productos.php?eliminar=<?= (int) $registro["id_lote_producto"] ?>">
-                                    Eliminar
-                                </a>
-                            </div>
-                        </td>
-                    </tr>
-                <?php endforeach; ?>
-            </tbody>
-        </table>
-    </div>
+                <tr>
+                    <td>
+                        <?= escaparPanel($registro["id_lote_producto"]) ?>
+                    </td>
+                    <td>
+                        <?= escaparPanel($registro["numero_lote"] ?? "Sin especificar") ?>
+                    </td>
+                    <td>
+                        <?= escaparPanel($registro["producto"] ?? "Sin especificar") ?>
+                    </td>
+                    <td>
+                        <?= escaparPanel($registro["proveedor"] ?? "Sin especificar") ?>
+                    </td>
+                    <td>
+                        <?= escaparPanel($registro["cantidad_recibida"] ?? "Sin especificar") ?>
+                    </td>
+                    <td>
+                        <?= escaparPanel($registro["cantidad_disponible"] ?? "Sin especificar") ?>
+                    </td>
+                    <td>
+                        <?= escaparPanel($registro["fecha_envio"] ?? "Sin especificar") ?>
+                    </td>
+                    <td>
+                        <?= escaparPanel($registro["fecha_vencimiento"] ?? "Sin especificar") ?>
+                            <?php if (!empty($registro["fecha_vencimiento"]) && $registro["fecha_vencimiento"] < date("Y-m-d")): ?>
+                        <span class="badge text-bg-warning">
+                            Vencido
+                        </span>
+                    <?php endif; ?>
+                </td>
+                <td>
+                    <div class="d-flex gap-2">
+                        <a class="btn btn-sm boton-borde-sienra" href="lotes_productos.php?editar=<?= (int) $registro["id_lote_producto"] ?>">
+                            Modificar
+                        </a>
+                        <a class="btn btn-sm btn-outline-danger" href="lotes_productos.php?eliminar=<?= (int) $registro["id_lote_producto"] ?>">
+                            Eliminar
+                        </a>
+                    </div>
+                </td>
+            </tr>
+        <?php endforeach; ?>
+    </tbody>
+</table>
+</div>
 </section>
 <?php if ($esNuevo || $hayRegistro): ?>
     <div class="modal show d-block" role="dialog" aria-modal="true" aria-labelledby="titulo-ventana">
@@ -249,96 +276,97 @@ require __DIR__ . "/partes/encabezado_panel.php";
                         </a>
                     </div>
                     <div class="modal-body">
+                        <?php require __DIR__ . "/partes/advertencias_panel.php"; ?>
                         <?php if ($errorPanel !== ""): ?>
-                            <div class="alert alert-danger">
-                                <?= escaparPanel($errorPanel) ?>
-                            </div>
-                        <?php endif; ?>
-                        <input type="hidden" name="token_panel" value="<?= escaparPanel($_SESSION["token_panel"]) ?>">
-                        <input type="hidden" name="id_lote_producto" value="<?= $idSeleccionado ?>">
-                        <input type="hidden" name="accion" value="<?= $esNuevo ? "agregar" : escaparPanel($accion) ?>">
-                        <?php if ($accion === "eliminar"): ?>
-                            <p>
-                                ¿Querés eliminar este registro? La acción no se puede deshacer. Si tiene otros registros relacionados, se bloqueará la eliminación.
-                            </p>
-                        <?php else: ?>
-                            <div class="row g-3">
-                                <div class="col-md-6">
-                                    <label class="form-label" for="campo-sku-producto">
-                                        Producto
-                                    </label>
-                                    <select id="campo-sku-producto" name="sku_producto" class="form-select" required>
-                                        <option value="">
-                                            Seleccioná una opción
+                        <div class="alert alert-danger">
+                            <?= escaparPanel($errorPanel) ?>
+                        </div>
+                    <?php endif; ?>
+                    <input type="hidden" name="token_panel" value="<?= escaparPanel($_SESSION["token_panel"]) ?>">
+                    <input type="hidden" name="id_lote_producto" value="<?= $idSeleccionado ?>">
+                    <input type="hidden" name="accion" value="<?= $esNuevo ? "agregar" : escaparPanel($accion) ?>">
+                    <?php if ($accion === "eliminar"): ?>
+                        <p>
+                            ¿Querés eliminar este registro? La acción no se puede deshacer. Si tiene otros registros relacionados, se bloqueará la eliminación.
+                        </p>
+                    <?php else: ?>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label" for="campo-sku-producto">
+                                    Producto
+                                </label>
+                                <select id="campo-sku-producto" name="sku_producto" class="form-select" required>
+                                    <option value="">
+                                        Seleccioná una opción
+                                    </option>
+                                    <?php foreach ($listaProductos as $opcion): ?>
+                                        <option value="<?= escaparPanel($opcion["sku"]) ?>" <?= (string) $datos["sku_producto"] === (string) $opcion["sku"] ? "selected" : "" ?>>
+                                            <?= escaparPanel($opcion["etiqueta"]) ?>
                                         </option>
-                                        <?php foreach ($listaProductos as $opcion): ?>
-                                            <option value="<?= escaparPanel($opcion["sku"]) ?>" <?= (string) $datos["sku_producto"] === (string) $opcion["sku"] ? "selected" : "" ?>>
-                                                <?= escaparPanel($opcion["etiqueta"]) ?>
-                                            </option>
-                                        <?php endforeach; ?>
-                                    </select>
-                                </div>
-                                <div class="col-md-6">
-                                    <label class="form-label" for="campo-id-proveedor">
-                                        Proveedor
-                                    </label>
-                                    <select id="campo-id-proveedor" name="id_proveedor" class="form-select" required>
-                                        <option value="">
-                                            Seleccioná una opción
-                                        </option>
-                                        <?php foreach ($listaProveedores as $opcion): ?>
-                                            <option value="<?= escaparPanel($opcion["id_proveedor"]) ?>" <?= (string) $datos["id_proveedor"] === (string) $opcion["id_proveedor"] ? "selected" : "" ?>>
-                                                <?= escaparPanel($opcion["nombre"]) ?>
-                                            </option>
-                                        <?php endforeach; ?>
-                                    </select>
-                                </div>
-                                <div class="col-md-6">
-                                    <label class="form-label" for="campo-numero-lote">
-                                        Número de lote
-                                    </label>
-                                    <input id="campo-numero-lote" name="numero_lote" class="form-control" type="text" maxlength="50" value="<?= escaparPanel($datos["numero_lote"]) ?>" required>
-                                </div>
-                                <div class="col-md-6">
-                                    <label class="form-label" for="campo-cantidad-recibida">
-                                        Cantidad recibida
-                                    </label>
-                                    <input id="campo-cantidad-recibida" name="cantidad_recibida" class="form-control" type="number" min="0" max="2147483647" step="1" value="<?= escaparPanel($datos["cantidad_recibida"]) ?>" required>
-                                </div>
-                                <div class="col-md-6">
-                                    <label class="form-label" for="campo-cantidad-disponible">
-                                        Cantidad disponible
-                                    </label>
-                                    <input id="campo-cantidad-disponible" name="cantidad_disponible" class="form-control" type="number" min="0" max="2147483647" step="1" value="<?= escaparPanel($datos["cantidad_disponible"]) ?>" required>
-                                </div>
-                                <div class="col-md-6">
-                                    <label class="form-label" for="campo-fecha-envio">
-                                        Fecha de envío
-                                    </label>
-                                    <input id="campo-fecha-envio" name="fecha_envio" class="form-control" type="date"  value="<?= escaparPanel($datos["fecha_envio"]) ?>" required>
-                                </div>
-                                <div class="col-md-6">
-                                    <label class="form-label" for="campo-fecha-vencimiento">
-                                        Vencimiento (opcional)
-                                    </label>
-                                    <input id="campo-fecha-vencimiento" name="fecha_vencimiento" class="form-control" type="date" value="<?= escaparPanel($datos["fecha_vencimiento"]) ?>">
-                                </div>
+                                    <?php endforeach; ?>
+                                </select>
                             </div>
-                        <?php endif; ?>
-                    </div>
-                    <div class="modal-footer">
-                        <a class="btn boton-borde-sienra" href="lotes_productos.php">
-                            Cancelar
-                        </a>
-                        <button class="btn <?= $accion === "eliminar" ? "btn-danger" : "boton-sienra" ?>" type="submit">
-                            <?= $accion === "eliminar" ? "Eliminar registro" : "Guardar" ?>
-                        </button>
-                    </div>
-                </form>
-            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="campo-id-proveedor">
+                                    Proveedor
+                                </label>
+                                <select id="campo-id-proveedor" name="id_proveedor" class="form-select" required>
+                                    <option value="">
+                                        Seleccioná una opción
+                                    </option>
+                                    <?php foreach ($listaProveedores as $opcion): ?>
+                                        <option value="<?= escaparPanel($opcion["id_proveedor"]) ?>" <?= (string) $datos["id_proveedor"] === (string) $opcion["id_proveedor"] ? "selected" : "" ?>>
+                                            <?= escaparPanel($opcion["nombre"]) ?>
+                                        </option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="campo-numero-lote">
+                                    Número de lote
+                                </label>
+                                <input id="campo-numero-lote" name="numero_lote" class="form-control" type="text" maxlength="50" value="<?= escaparPanel($datos["numero_lote"]) ?>" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="campo-cantidad-recibida">
+                                    Cantidad recibida
+                                </label>
+                                <input id="campo-cantidad-recibida" name="cantidad_recibida" class="form-control" type="number" min="0" max="2147483647" step="1" value="<?= escaparPanel($datos["cantidad_recibida"]) ?>" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="campo-cantidad-disponible">
+                                    Cantidad disponible
+                                </label>
+                                <input id="campo-cantidad-disponible" name="cantidad_disponible" class="form-control" type="number" min="0" max="2147483647" step="1" value="<?= escaparPanel($datos["cantidad_disponible"]) ?>" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="campo-fecha-envio">
+                                    Fecha de envío
+                                </label>
+                                <input id="campo-fecha-envio" name="fecha_envio" class="form-control" type="date"  value="<?= escaparPanel($datos["fecha_envio"]) ?>" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="campo-fecha-vencimiento">
+                                    Vencimiento (opcional)
+                                </label>
+                                <input id="campo-fecha-vencimiento" name="fecha_vencimiento" class="form-control" type="date" value="<?= escaparPanel($datos["fecha_vencimiento"]) ?>">
+                            </div>
+                        </div>
+                    <?php endif; ?>
+                </div>
+                <div class="modal-footer">
+                    <a class="btn boton-borde-sienra" href="lotes_productos.php">
+                        Cancelar
+                    </a>
+                    <button class="btn <?= $accion === "eliminar" ? "btn-danger" : "boton-sienra" ?>" type="submit">
+                        <?= $accion === "eliminar" ? "Eliminar registro" : "Guardar" ?>
+                    </button>
+                </div>
+            </form>
         </div>
     </div>
-    <div class="modal-backdrop show">
-    </div>
-    <?php endif; ?>
+</div>
+<div class="modal-backdrop show">
+</div>
+<?php endif; ?>
 <?php require __DIR__ . "/partes/pie_panel.php"; ?>

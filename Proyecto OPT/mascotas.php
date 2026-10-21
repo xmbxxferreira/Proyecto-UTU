@@ -164,7 +164,9 @@ require __DIR__ . "/partes/encabezado_panel.php";
     <?php $cantidadRegistros = count($mascotas); ?>
     <?php require __DIR__ . "/partes/encabezado_listado.php"; ?>
     <div class="bloque-filtros-panel">
-        <h3 class="titulo-filtros-panel">Buscar y filtrar</h3>
+        <h3 class="titulo-filtros-panel">
+            Buscar y filtrar
+        </h3>
         <form id="formulario-busqueda-mascotas" class="row g-3 align-items-end" action="mascotas.php" method="get">
             <div class="col-12 col-lg-8">
                 <label class="form-label" for="campo-busqueda-mascotas">
@@ -187,7 +189,9 @@ require __DIR__ . "/partes/encabezado_panel.php";
     <?php require __DIR__ . "/partes/resumen_listado.php"; ?>
     <div class="table-responsive contenedor-tabla-panel" tabindex="0" role="region" aria-label="Listado de <?= escaparPanel($datosSeccionPanel['nombre']) ?>">
         <table class="table tabla-usuarios table-hover align-middle mb-0">
-            <caption class="visually-hidden"><?= escaparPanel($datosSeccionPanel["nombre"]) ?></caption>
+            <caption class="visually-hidden">
+                <?= escaparPanel($datosSeccionPanel["nombre"]) ?>
+            </caption>
             <thead>
                 <tr>
                     <th>
@@ -213,7 +217,7 @@ require __DIR__ . "/partes/encabezado_panel.php";
             <tbody>
                 <?php if ($mascotas === []): ?>
                     <tr>
-<td colspan="6">
+                        <td colspan="6">
                             <?php require __DIR__ . "/partes/estado_vacio_panel.php"; ?>
                         </td>
                     </tr>
@@ -271,109 +275,110 @@ require __DIR__ . "/partes/encabezado_panel.php";
                     </a>
                 </div>
                 <div class="modal-body">
+                    <?php require __DIR__ . "/partes/advertencias_panel.php"; ?>
                     <?php if ($errorPanel !== ""): ?>
-                        <div class="alert alert-danger">
-                            <?= escaparPanel($errorPanel) ?>
-                        </div>
-                    <?php endif; ?>
-                    <form id="formulario-mascota" action="mascotas.php" method="post">
-                        <input type="hidden" name="token_panel" value="<?= escaparPanel($_SESSION["token_panel"]) ?>">
-                        <input type="hidden" name="id_mascota" value="<?= $idMascota ?>">
-                        <input type="hidden" name="accion" value="<?= $tieneModalEliminar ? "eliminar" : ($esNuevo ? "agregar" : "modificar") ?>">
-                        <?php if ($tieneModalEliminar): ?>
-                            <p>
-                                ¿Querés eliminar a
-                                <strong>
-                                    <?= escaparPanel($mascotaSeleccionada["nombre"]) ?>
-                                </strong>
-                                ?
-                            </p>
-                            <p class="text-muted">
-                                Si tiene historias clínicas, citas u otros registros asociados, no se eliminará.
-                            </p>
-                            <button id="boton-eliminar-mascota" class="btn btn-danger" type="submit">
-                                Confirmar eliminación
-                            </button>
-                        <?php else: ?>
-                            <div class="row g-3">
-                                <div class="col-12">
-                                    <label class="form-label" for="campo-cliente-mascota">
-                                        Cliente responsable
-                                    </label>
-                                    <select id="campo-cliente-mascota" class="form-select" name="cedula_cliente" required>
-                                        <option value="">
-                                            Seleccioná un cliente
+                    <div class="alert alert-danger">
+                        <?= escaparPanel($errorPanel) ?>
+                    </div>
+                <?php endif; ?>
+                <form id="formulario-mascota" action="mascotas.php" method="post">
+                    <input type="hidden" name="token_panel" value="<?= escaparPanel($_SESSION["token_panel"]) ?>">
+                    <input type="hidden" name="id_mascota" value="<?= $idMascota ?>">
+                    <input type="hidden" name="accion" value="<?= $tieneModalEliminar ? "eliminar" : ($esNuevo ? "agregar" : "modificar") ?>">
+                    <?php if ($tieneModalEliminar): ?>
+                        <p>
+                            ¿Querés eliminar a
+                            <strong>
+                                <?= escaparPanel($mascotaSeleccionada["nombre"]) ?>
+                            </strong>
+                            ?
+                        </p>
+                        <p class="text-muted">
+                            Si tiene historias clínicas, citas u otros registros asociados, no se eliminará.
+                        </p>
+                        <button id="boton-eliminar-mascota" class="btn btn-danger" type="submit">
+                            Confirmar eliminación
+                        </button>
+                    <?php else: ?>
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label" for="campo-cliente-mascota">
+                                    Cliente responsable
+                                </label>
+                                <select id="campo-cliente-mascota" class="form-select" name="cedula_cliente" required>
+                                    <option value="">
+                                        Seleccioná un cliente
+                                    </option>
+                                    <?php foreach ($clientes as $cliente): ?>
+                                        <option value="<?= escaparPanel($cliente["cedula_cliente"]) ?>" <?= $mascotaSeleccionada["cedula_cliente"] === $cliente["cedula_cliente"] ? "selected" : "" ?>>
+                                            <?= escaparPanel($cliente["nombre"] . " " . $cliente["apellido"] . " · " . $cliente["cedula_cliente"]) ?>
                                         </option>
-                                        <?php foreach ($clientes as $cliente): ?>
-                                            <option value="<?= escaparPanel($cliente["cedula_cliente"]) ?>" <?= $mascotaSeleccionada["cedula_cliente"] === $cliente["cedula_cliente"] ? "selected" : "" ?>>
-                                                <?= escaparPanel($cliente["nombre"] . " " . $cliente["apellido"] . " · " . $cliente["cedula_cliente"]) ?>
-                                            </option>
-                                        <?php endforeach; ?>
-                                    </select>
-                                </div>
-                                <div class="col-md-6">
-                                    <label class="form-label" for="campo-nombre-mascota">
-                                        Nombre
-                                    </label>
-                                    <input id="campo-nombre-mascota" class="form-control" name="nombre" maxlength="50" value="<?= escaparPanel($mascotaSeleccionada["nombre"]) ?>" required>
-                                </div>
-                                <div class="col-md-6">
-                                    <label class="form-label" for="campo-microchip-mascota">
-                                        Microchip (opcional)
-                                    </label>
-                                    <input id="campo-microchip-mascota" class="form-control" name="id_microchip" maxlength="30" value="<?= escaparPanel($mascotaSeleccionada["id_microchip"] ?? "") ?>">
-                                </div>
-                                <div class="col-md-6">
-                                    <label class="form-label" for="campo-tipo-mascota">
-                                        Tipo de animal
-                                    </label>
-                                    <input id="campo-tipo-mascota" class="form-control" name="tipo" maxlength="40" value="<?= escaparPanel($mascotaSeleccionada["tipo"]) ?>" required>
-                                </div>
-                                <div class="col-md-6">
-                                    <label class="form-label" for="campo-raza-mascota">
-                                        Raza
-                                    </label>
-                                    <input id="campo-raza-mascota" class="form-control" name="raza" maxlength="50" value="<?= escaparPanel($mascotaSeleccionada["raza"]) ?>" required>
-                                </div>
-                                <div class="col-md-6">
-                                    <label class="form-label" for="campo-color-mascota">
-                                        Color
-                                    </label>
-                                    <input id="campo-color-mascota" class="form-control" name="color" maxlength="40" value="<?= escaparPanel($mascotaSeleccionada["color"]) ?>" required>
-                                </div>
-                                <div class="col-md-6">
-                                    <label class="form-label" for="campo-sexo-mascota">
-                                        Sexo
-                                    </label>
-                                    <input id="campo-sexo-mascota" class="form-control" name="sexo" maxlength="20" value="<?= escaparPanel($mascotaSeleccionada["sexo"]) ?>" required>
-                                </div>
-                                <div class="col-md-6">
-                                    <label class="form-label" for="campo-peso-mascota">
-                                        Peso (kg)
-                                    </label>
-                                    <input id="campo-peso-mascota" class="form-control" type="number" name="peso" min="0" max="9999.99" step="0.01" value="<?= escaparPanel($mascotaSeleccionada["peso"]) ?>" required>
-                                </div>
-                                <div class="col-md-6">
-                                    <label class="form-label" for="campo-fecha-mascota">
-                                        Fecha de nacimiento
-                                    </label>
-                                    <input id="campo-fecha-mascota" class="form-control" type="date" name="fecha_nacimiento" max="<?= date("Y-m-d") ?>" value="<?= escaparPanel($mascotaSeleccionada["fecha_nacimiento"]) ?>" required>
-                                </div>
+                                    <?php endforeach; ?>
+                                </select>
                             </div>
-                            <button id="boton-guardar-mascota" class="btn boton-sienra mt-4" type="submit">
-                                Guardar cambios
-                            </button>
-                        <?php endif; ?>
-                        <a class="btn boton-borde-sienra <?= $tieneModalEliminar ? "" : "mt-4" ?>" href="mascotas.php">
-                            Cancelar
-                        </a>
-                    </form>
-                </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="campo-nombre-mascota">
+                                    Nombre
+                                </label>
+                                <input id="campo-nombre-mascota" class="form-control" name="nombre" maxlength="50" value="<?= escaparPanel($mascotaSeleccionada["nombre"]) ?>" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="campo-microchip-mascota">
+                                    Microchip (opcional)
+                                </label>
+                                <input id="campo-microchip-mascota" class="form-control" name="id_microchip" maxlength="30" value="<?= escaparPanel($mascotaSeleccionada["id_microchip"] ?? "") ?>">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="campo-tipo-mascota">
+                                    Tipo de animal
+                                </label>
+                                <input id="campo-tipo-mascota" class="form-control" name="tipo" maxlength="40" value="<?= escaparPanel($mascotaSeleccionada["tipo"]) ?>" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="campo-raza-mascota">
+                                    Raza
+                                </label>
+                                <input id="campo-raza-mascota" class="form-control" name="raza" maxlength="50" value="<?= escaparPanel($mascotaSeleccionada["raza"]) ?>" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="campo-color-mascota">
+                                    Color
+                                </label>
+                                <input id="campo-color-mascota" class="form-control" name="color" maxlength="40" value="<?= escaparPanel($mascotaSeleccionada["color"]) ?>" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="campo-sexo-mascota">
+                                    Sexo
+                                </label>
+                                <input id="campo-sexo-mascota" class="form-control" name="sexo" maxlength="20" value="<?= escaparPanel($mascotaSeleccionada["sexo"]) ?>" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="campo-peso-mascota">
+                                    Peso (kg)
+                                </label>
+                                <input id="campo-peso-mascota" class="form-control" type="number" name="peso" min="0" max="9999.99" step="0.01" value="<?= escaparPanel($mascotaSeleccionada["peso"]) ?>" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="campo-fecha-mascota">
+                                    Fecha de nacimiento
+                                </label>
+                                <input id="campo-fecha-mascota" class="form-control" type="date" name="fecha_nacimiento" max="<?= date("Y-m-d") ?>" value="<?= escaparPanel($mascotaSeleccionada["fecha_nacimiento"]) ?>" required>
+                            </div>
+                        </div>
+                        <button id="boton-guardar-mascota" class="btn boton-sienra mt-4" type="submit">
+                            Guardar cambios
+                        </button>
+                    <?php endif; ?>
+                    <a class="btn boton-borde-sienra <?= $tieneModalEliminar ? "" : "mt-4" ?>" href="mascotas.php">
+                        Cancelar
+                    </a>
+                </form>
             </div>
         </div>
     </div>
-    <div class="modal-backdrop fade show">
-    </div>
-    <?php endif; ?>
+</div>
+<div class="modal-backdrop fade show">
+</div>
+<?php endif; ?>
 
 <?php require __DIR__ . "/partes/pie_panel.php"; ?>

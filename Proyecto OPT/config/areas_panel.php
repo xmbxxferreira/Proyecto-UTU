@@ -87,7 +87,7 @@ $seccionesPanel = [
     "lotes_vacunas" => [
         "nombre" => "Lotes de vacunas",
         "pagina" => "lotes_vacunas.php",
-        "descripcion" => "Número de lote y vencimiento de una vacuna del catálogo.",
+        "descripcion" => "Partida identificada por su número, proveedor y vencimiento.",
         "tabla" => "lote_vacuna",
         "alta" => "lotes_vacunas.php?nuevo=1",
         "boton" => "Agregar lote de vacuna"

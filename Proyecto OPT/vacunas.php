@@ -87,7 +87,9 @@ require __DIR__ . "/partes/encabezado_panel.php";
     <?php $cantidadRegistros = count($listaVacunas); ?>
     <?php require __DIR__ . "/partes/encabezado_listado.php"; ?>
     <div class="bloque-filtros-panel">
-        <h3 class="titulo-filtros-panel">Buscar y filtrar</h3>
+        <h3 class="titulo-filtros-panel">
+            Buscar y filtrar
+        </h3>
         <form class="row g-3 align-items-end" action="vacunas.php" method="get">
             <div class="col-12 col-md-8">
                 <label class="form-label" for="campo-busqueda-vacunas">
@@ -110,7 +112,9 @@ require __DIR__ . "/partes/encabezado_panel.php";
     <?php require __DIR__ . "/partes/resumen_listado.php"; ?>
     <div class="table-responsive contenedor-tabla-panel" tabindex="0" role="region" aria-label="Listado de <?= escaparPanel($datosSeccionPanel['nombre']) ?>">
         <table class="table tabla-usuarios table-hover align-middle mb-0">
-            <caption class="visually-hidden"><?= escaparPanel($datosSeccionPanel["nombre"]) ?></caption>
+            <caption class="visually-hidden">
+                <?= escaparPanel($datosSeccionPanel["nombre"]) ?>
+            </caption>
             <thead>
                 <tr>
                     <th>
@@ -127,7 +131,7 @@ require __DIR__ . "/partes/encabezado_panel.php";
             <tbody>
                 <?php if (!$listaVacunas): ?>
                     <tr>
-<td colspan="3">
+                        <td colspan="3">
                             <?php require __DIR__ . "/partes/estado_vacio_panel.php"; ?>
                         </td>
                     </tr>
@@ -171,76 +175,78 @@ require __DIR__ . "/partes/encabezado_panel.php";
                         </a>
                     </div>
                     <div class="modal-body">
+                        <?php require __DIR__ . "/partes/advertencias_panel.php"; ?>
                         <?php if ($errorPanel): ?>
-                            <div class="alert alert-danger" role="alert">
-                                <?= escaparPanel($errorPanel) ?>
-                            </div>
-                        <?php endif; ?>
-                        <label class="form-label" for="campo-nombre-vacuna">
-                            Nombre de la vacuna
-                        </label>
-                        <input id="campo-nombre-vacuna" class="form-control" name="nombre_vacuna" maxlength="100" value="<?= escaparPanel($vacunaEditar["nombre_vacuna"]) ?>" required>
-                    </div>
-                    <div class="modal-footer">
-                        <a class="btn boton-borde-sienra" href="vacunas.php">
-                            Cancelar
-                        </a>
-                        <button class="btn boton-sienra" type="submit">
-                            Guardar cambios
-                        </button>
-                    </div>
-                </form>
-            </div>
+                        <div class="alert alert-danger" role="alert">
+                            <?= escaparPanel($errorPanel) ?>
+                        </div>
+                    <?php endif; ?>
+                    <label class="form-label" for="campo-nombre-vacuna">
+                        Nombre de la vacuna
+                    </label>
+                    <input id="campo-nombre-vacuna" class="form-control" name="nombre_vacuna" maxlength="100" value="<?= escaparPanel($vacunaEditar["nombre_vacuna"]) ?>" required>
+                </div>
+                <div class="modal-footer">
+                    <a class="btn boton-borde-sienra" href="vacunas.php">
+                        Cancelar
+                    </a>
+                    <button class="btn boton-sienra" type="submit">
+                        Guardar cambios
+                    </button>
+                </div>
+            </form>
         </div>
     </div>
-    <div class="modal-backdrop show">
-    </div>
-    <?php endif; ?>
+</div>
+<div class="modal-backdrop show">
+</div>
+<?php endif; ?>
 <?php if ($vacunaEliminar): ?>
-    <div class="modal show d-block" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="titulo-eliminar-vacuna">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content">
-                <form action="vacunas.php" method="post">
-                    <input type="hidden" name="token_panel" value="<?= escaparPanel($_SESSION["token_panel"]) ?>">
-                    <input type="hidden" name="accion" value="eliminar">
-                    <input type="hidden" name="id_vacuna" value="<?= (int) $vacunaEliminar["id_vacuna"] ?>">
-                    <div class="modal-header">
-                        <h2 class="modal-title fs-5" id="titulo-eliminar-vacuna">
-                            Eliminar vacuna
-                        </h2>
-                        <a class="btn-close" href="vacunas.php" aria-label="Cerrar">
-                        </a>
-                    </div>
-                    <div class="modal-body">
+<div class="modal show d-block" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="titulo-eliminar-vacuna">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form action="vacunas.php" method="post">
+                <input type="hidden" name="token_panel" value="<?= escaparPanel($_SESSION["token_panel"]) ?>">
+                <input type="hidden" name="accion" value="eliminar">
+                <input type="hidden" name="id_vacuna" value="<?= (int) $vacunaEliminar["id_vacuna"] ?>">
+                <div class="modal-header">
+                    <h2 class="modal-title fs-5" id="titulo-eliminar-vacuna">
+                        Eliminar vacuna
+                    </h2>
+                    <a class="btn-close" href="vacunas.php" aria-label="Cerrar">
+                    </a>
+                </div>
+                <div class="modal-body">
+                    <?php require __DIR__ . "/partes/advertencias_panel.php"; ?>
                         <?php if ($errorPanel): ?>
-                            <div class="alert alert-danger" role="alert">
-                                <?= escaparPanel($errorPanel) ?>
-                            </div>
-                        <?php endif; ?>
-                        <p>
-                            ¿Querés eliminar la vacuna
-                            <strong>
-                                <?= escaparPanel($vacunaEliminar["nombre_vacuna"]) ?>
-                            </strong>
-                            ?
-                        </p>
-                        <p class="mb-0">
-                            Si tiene lotes relacionados, no se podrá eliminar.
-                        </p>
+                    <div class="alert alert-danger" role="alert">
+                        <?= escaparPanel($errorPanel) ?>
                     </div>
-                    <div class="modal-footer">
-                        <a class="btn boton-borde-sienra" href="vacunas.php">
-                            Cancelar
-                        </a>
-                        <button class="btn btn-danger" type="submit">
-                            Eliminar vacuna
-                        </button>
-                    </div>
-                </form>
+                <?php endif; ?>
+                <p>
+                    ¿Querés eliminar la vacuna
+                    <strong>
+                        <?= escaparPanel($vacunaEliminar["nombre_vacuna"]) ?>
+                    </strong>
+                    ?
+                </p>
+                <p class="mb-0">
+                    Si tiene lotes relacionados, no se podrá eliminar.
+                </p>
             </div>
-        </div>
+            <div class="modal-footer">
+                <a class="btn boton-borde-sienra" href="vacunas.php">
+                    Cancelar
+                </a>
+                <button class="btn btn-danger" type="submit">
+                    Eliminar vacuna
+                </button>
+            </div>
+        </form>
     </div>
-    <div class="modal-backdrop show">
-    </div>
-    <?php endif; ?>
+</div>
+</div>
+<div class="modal-backdrop show">
+</div>
+<?php endif; ?>
 <?php require __DIR__ . "/partes/pie_panel.php"; ?>

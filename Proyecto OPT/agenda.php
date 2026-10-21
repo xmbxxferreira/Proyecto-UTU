@@ -165,10 +165,9 @@ unset($_SESSION["mensaje_agenda"]);
 $servicioElegido = $servicioPorId[(int) ($_GET["servicio"] ?? 0)] ?? null;
 $fechaElegida = (string) ($_GET["fecha"] ?? "");
 $fechaOk = agendaFechaValida($fechaElegida) && $fechaElegida >= $hoy && $fechaElegida <= $limite;
-$busquedaHorarios = $servicioElegido !== null && $fechaOk;
 $libres = [];
 $avisoFecha = "";
-if ($busquedaHorarios) {
+if ($servicioElegido && $fechaOk) {
     $libres = agendaLibres($conexion, $fechaElegida, $servicioElegido);
     if (agendaHorario($fechaElegida) === null) {
         $avisoFecha = "La clínica no atiende los domingos.";
@@ -210,7 +209,8 @@ $vacia = $mascotas === [];
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="assets/css/styles.css">
 </head>
-<body class="pagina-panel">
+<body class="pagina-panel pagina-agenda">
+    <a class="saltar-contenido-panel" href="#contenido-panel">Ir al contenido</a>
     <header class="encabezado-panel">
         <div class="contenedor-encabezado-panel">
             <a class="marca-sienra" href="index.php">
@@ -219,6 +219,8 @@ $vacia = $mascotas === [];
             </a>
             <div class="acciones-encabezado-panel">
                 <a class="btn boton-borde-sienra" href="index.php">Inicio</a>
+                <a class="btn boton-borde-sienra" href="tienda.php">Productos</a>
+                <?php if ($rol === "administrador" && $sesionActiva): ?><a class="btn boton-borde-sienra" href="inicio_panel.php">Panel de control</a><?php endif; ?>
                 <?php if ($sesionActiva): ?>
                     <a class="btn boton-borde-sienra" href="perfil.php">Mi perfil</a>
                     <a class="btn boton-sienra" href="cerrar_sesion.php">Cerrar sesión</a>
@@ -230,7 +232,7 @@ $vacia = $mascotas === [];
         </div>
     </header>
 
-    <main class="contenido-panel">
+    <main class="contenido-panel" id="contenido-panel">
         <div class="encabezado-contenido-panel">
             <span class="subtitulo-seccion"><?= $esPersonal ? "Personal de la clínica" : "Reservá tu turno" ?></span>
             <h1>Agenda</h1>
@@ -249,6 +251,7 @@ $vacia = $mascotas === [];
             </form>
             <div class="table-responsive">
                 <table class="table tabla-usuarios align-middle mb-0">
+                    <caption class="visually-hidden">Citas del día</caption>
                     <thead><tr><th>#</th><th>Turno</th><th>Llegada</th><th>Mascota</th><th>Cliente</th><th>Servicio</th><th>Origen</th><th>Estado</th><th>Acciones</th></tr></thead>
                     <tbody>
                     <?php if ($diaCitas === []): ?><tr><td colspan="9"><div class="estado-vacio"><strong>No hay citas para este día</strong></div></td></tr><?php endif; ?>
@@ -319,7 +322,7 @@ $vacia = $mascotas === [];
         <!-- ===== Horarios libres y reserva ===== -->
         <section class="tarjeta-interna mb-4" id="reservar">
             <h2><?= $esCliente ? "Reservar una cita" : "Horarios disponibles" ?></h2>
-            <form id="form-ver-horarios" method="get" action="agenda.php#reservar" class="row g-3 mb-3" aria-controls="horarios-disponibles">
+            <form method="get" action="agenda.php#reservar" class="row g-3 mb-3">
                 <div class="col-12 col-md-5"><label class="form-label" for="f-servicio">Servicio</label>
                     <select id="f-servicio" name="servicio" class="form-select" required>
                         <option value="">Elegir…</option>
@@ -332,12 +335,6 @@ $vacia = $mascotas === [];
 
             <?php if ($avisoFecha !== ""): ?><div class="alert alert-warning mb-0"><?= esc($avisoFecha) ?></div><?php endif; ?>
 
-            <div id="horarios-disponibles" class="mt-3" aria-live="polite">
-            <?php if ($busquedaHorarios): ?>
-                <div class="alert alert-info mb-3">
-                    Horarios disponibles para <strong><?= esc($servicioElegido["nombre"]) ?></strong> el <strong><?= esc(date("d/m/Y", strtotime($fechaElegida))) ?></strong>.
-                </div>
-            <?php endif; ?>
             <?php if ($libres !== []): ?>
                 <?php if ($esCliente && $vacia): ?>
                     <div class="alert alert-info">Para reservar, primero registrá a tu mascota (más abajo).</div>
@@ -357,7 +354,7 @@ $vacia = $mascotas === [];
                         <div class="d-flex flex-wrap gap-2">
                             <?php foreach ($libres as $hora): ?>
                                 <?php if ($esCliente && !$vacia): ?>
-                                    <button type="submit" class="btn boton-borde-sienra" name="hora" value="<?= esc($hora) ?>" onclick="return confirm('¿Reservar a las <?= esc($hora) ?>?');"><?= esc($hora) ?></button>
+                                    <button class="btn boton-borde-sienra" name="hora" value="<?= esc($hora) ?>" onclick="return confirm('¿Reservar a las <?= esc($hora) ?>?');"><?= esc($hora) ?></button>
                                 <?php else: ?>
                                     <span class="insignia-rol"><?= esc($hora) ?></span>
                                 <?php endif; ?>
@@ -367,7 +364,6 @@ $vacia = $mascotas === [];
                     </div>
                 </form>
             <?php endif; ?>
-            </div>
         </section>
 
         <?php if ($esCliente): ?>
@@ -376,6 +372,7 @@ $vacia = $mascotas === [];
             <h2>Mis citas</h2>
             <div class="table-responsive">
                 <table id="tabla-citas" class="table tabla-usuarios align-middle mb-0">
+                    <caption class="visually-hidden">Mis citas</caption>
                     <thead><tr><th>Fecha</th><th>Hora</th><th>Mascota</th><th>Servicio</th><th>Estado</th><th></th></tr></thead>
                     <tbody>
                     <?php if ($citas === []): ?><tr><td colspan="6"><div class="estado-vacio"><strong>Todavía no tenés citas</strong></div></td></tr><?php endif; ?>

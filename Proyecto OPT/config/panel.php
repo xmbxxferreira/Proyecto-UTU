@@ -40,6 +40,9 @@ if (!isset($_SESSION["token_panel"])) {
 }
 
 $errorPanel = "";
+$confirmacionEliminarPanel = null;
+$advertenciasPanel = $_SESSION["advertencias_panel"] ?? [];
+unset($_SESSION["advertencias_panel"]);
 $mensajePanel = $_SESSION["mensaje_panel"] ?? "";
 unset($_SESSION["mensaje_panel"]);
 
@@ -50,12 +53,19 @@ function escaparPanel($valor)
 
 function verificarFormularioPanel()
 {
-    global $errorPanel;
+    global $errorPanel, $confirmacionEliminarPanel;
 
     $tokenRecibido = $_POST["token_panel"] ?? "";
 
     if (!is_string($tokenRecibido) || !hash_equals($_SESSION["token_panel"], $tokenRecibido)) {
         $errorPanel = "El formulario venció. Volvé a abrirlo e intentá nuevamente.";
+        return false;
+    }
+
+    // Las bajas dentro de otra ventana pasan primero por una confirmación.
+    $accion = $_POST["accion"] ?? "";
+    if (in_array($accion, ["eliminar_historia", "eliminar_registro", "eliminar_linea"], true) && ($_POST["confirmar"] ?? "") !== "si") {
+        $confirmacionEliminarPanel = $_POST;
         return false;
     }
 
@@ -65,9 +75,22 @@ function verificarFormularioPanel()
 // Redirige después de guardar para evitar repetir la operación al actualizar.
 function terminarPanel($pagina, $mensaje)
 {
+    global $advertenciasPanel;
+
+    // Conserva los avisos después de guardar; no se confunden con errores.
+    $_SESSION["advertencias_panel"] = $advertenciasPanel;
     $_SESSION["mensaje_panel"] = $mensaje;
     header("Location: " . $pagina);
     exit;
+}
+
+function agregarAdvertenciaPanel($mensaje)
+{
+    global $advertenciasPanel;
+
+    if (!in_array($mensaje, $advertenciasPanel, true)) {
+        $advertenciasPanel[] = $mensaje;
+    }
 }
 
 function fechaValidaPanel($valor, $formato = "Y-m-d")

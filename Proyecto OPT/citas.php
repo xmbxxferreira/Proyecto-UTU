@@ -4,6 +4,7 @@ $tituloPanel = "Citas";
 $seccionPanel = "citas";
 $descripcionPanel = "Consulta y modifica las citas de atención.";
 require_once __DIR__ . "/config/panel.php";
+require_once __DIR__ . "/config/agenda.php";
 
 $textoBusqueda = trim($_GET["busqueda"] ?? "");
 $idSeleccionado = (int) ($_POST["id_cita"] ?? $_GET["editar"] ?? $_GET["eliminar"] ?? 0);
@@ -12,7 +13,7 @@ $citaSeleccionada = null;
 $esNuevo = isset($_GET["nuevo"]) || $accionPanel === "agregar";
 if ($esNuevo) {
     $accionPanel = "agregar";
-    $citaSeleccionada = ["id_cita" => 0, "cedula_cliente" => "", "id_mascota" => 0, "fecha" => date("Y-m-d"), "hora" => date("H:i"), "estatus" => "Pendiente", "motivo" => ""];
+    $citaSeleccionada = ["id_cita" => 0, "cedula_cliente" => "", "id_mascota" => 0, "fecha" => date("Y-m-d"), "hora" => date("H:i"), "estatus" => "Pendiente", "motivo" => "", "id_tipo_servicio" => null, "duracion_minutos" => 30];
 }
 
 // Busca por su clave la cita que se va a modificar o eliminar.
@@ -26,6 +27,10 @@ if ($idSeleccionado > 0 && !$esNuevo) {
         $errorPanel = "La cita no existe.";
     }
 }
+
+// Servicios reservables: su duración define cuánto tiempo ocupa la cita en la agenda.
+$tiposServicio = $conexion->query("SELECT id_tipo_servicio, nombre, duracion_minutos FROM tipo_servicio WHERE activo = 1 ORDER BY id_tipo_servicio")->fetch_all(MYSQLI_ASSOC);
+$tipoPorId = array_column($tiposServicio, null, "id_tipo_servicio");
 
 // Las bajas y modificaciones se reciben por POST, no desde un enlace.
 if ($_SERVER["REQUEST_METHOD"] === "POST" && verificarFormularioPanel() && $citaSeleccionada) {
@@ -42,6 +47,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && verificarFormularioPanel() && $cita
         $hora = trim($_POST["hora"] ?? "");
         $estatus = trim($_POST["estatus"] ?? "");
         $motivo = trim($_POST["motivo"] ?? "");
+        $idTipoServicio = (int) ($_POST["id_tipo_servicio"] ?? 0);
+
+        $fechaHoraOriginal = $citaSeleccionada["fecha"] . " " . substr($citaSeleccionada["hora"], 0, 5);
 
         // Conserva en el formulario los valores escritos si hay un error.
         $citaSeleccionada = array_merge($citaSeleccionada, [
@@ -50,13 +58,18 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && verificarFormularioPanel() && $cita
                 "fecha" => $fecha,
                 "hora" => $hora,
                 "estatus" => $estatus,
-                "motivo" => $motivo
+                "motivo" => $motivo,
+                "id_tipo_servicio" => $idTipoServicio > 0 ? $idTipoServicio : null
             ]);
 
         if (!fechaValidaPanel($fecha) || !fechaValidaPanel($hora, "H:i")) {
             $errorPanel = "Ingresa una fecha y una hora válidas.";
+        } elseif (($esNuevo || $fecha . " " . $hora !== $fechaHoraOriginal) && $fecha . " " . $hora < date("Y-m-d H:i")) {
+            $errorPanel = "No se puede agendar ni trasladar una cita a una fecha y hora que ya pasaron.";
         } elseif ($estatus === "" || strlen($estatus) > 25 || $motivo === "" || strlen($motivo) > 200) {
             $errorPanel = "Completa el estado y el motivo respetando su longitud máxima.";
+        } elseif ($idTipoServicio > 0 && !isset($tipoPorId[$idTipoServicio])) {
+            $errorPanel = "Elegí un tipo de servicio válido.";
         } else {
             $consulta = $conexion->prepare("SELECT id_mascota FROM mascota WHERE id_mascota = ? AND cedula_cliente = ?");
             $consulta->bind_param("is", $idMascota, $cedulaCliente);
@@ -77,13 +90,17 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && verificarFormularioPanel() && $cita
         }
 
         if ($errorPanel === "") {
+            // Con servicio elegido, la duración sale del catálogo; sin servicio se conserva la actual (30 minutos si es nueva).
+            $duracion = $idTipoServicio > 0 ? (int) $tipoPorId[$idTipoServicio]["duracion_minutos"] : (int) $citaSeleccionada["duracion_minutos"];
+            $tipoGuardar = $idTipoServicio > 0 ? $idTipoServicio : null;
+
             try {
                 if ($esNuevo) {
-                    $consulta = $conexion->prepare("INSERT INTO cita (cedula_cliente, id_mascota, fecha, hora, estatus, motivo) VALUES (?, ?, ?, ?, ?, ?)");
-                    $consulta->bind_param("sissss", $cedulaCliente, $idMascota, $fecha, $hora, $estatus, $motivo);
+                    $consulta = $conexion->prepare("INSERT INTO cita (cedula_cliente, id_mascota, fecha, hora, estatus, motivo, id_tipo_servicio, duracion_minutos, origen) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'Panel')");
+                    $consulta->bind_param("sissssii", $cedulaCliente, $idMascota, $fecha, $hora, $estatus, $motivo, $tipoGuardar, $duracion);
                 } else {
-                    $consulta = $conexion->prepare("UPDATE cita SET cedula_cliente = ?, id_mascota = ?, fecha = ?, hora = ?, estatus = ?, motivo = ? WHERE id_cita = ?");
-                    $consulta->bind_param("sissssi", $cedulaCliente, $idMascota, $fecha, $hora, $estatus, $motivo, $idSeleccionado);
+                    $consulta = $conexion->prepare("UPDATE cita SET cedula_cliente = ?, id_mascota = ?, fecha = ?, hora = ?, estatus = ?, motivo = ?, id_tipo_servicio = ?, duracion_minutos = ? WHERE id_cita = ?");
+                    $consulta->bind_param("sissssiii", $cedulaCliente, $idMascota, $fecha, $hora, $estatus, $motivo, $tipoGuardar, $duracion, $idSeleccionado);
                 }
                 $consulta->execute();
                 terminarPanel("citas.php", "La cita se guardó correctamente.");
@@ -95,7 +112,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && verificarFormularioPanel() && $cita
 }
 
 $listaCitas = [];
-$resultado = $conexion->query("SELECT c.*, m.nombre AS mascota, CONCAT(u.nombre, ' ', u.apellido) AS cliente FROM cita AS c INNER JOIN mascota AS m ON m.id_mascota = c.id_mascota INNER JOIN usuario AS u ON u.cedula = c.cedula_cliente ORDER BY c.fecha DESC, c.hora DESC");
+$resultado = $conexion->query("SELECT c.*, ts.nombre AS tipo_servicio, m.nombre AS mascota, CONCAT(u.nombre, ' ', u.apellido) AS cliente FROM cita AS c LEFT JOIN tipo_servicio AS ts ON ts.id_tipo_servicio = c.id_tipo_servicio INNER JOIN mascota AS m ON m.id_mascota = c.id_mascota INNER JOIN usuario AS u ON u.cedula = c.cedula_cliente ORDER BY c.fecha DESC, c.hora DESC");
 
 while ($cita = $resultado->fetch_assoc()) {
     $datosBusqueda = strtolower(implode(" ", $cita));
@@ -113,7 +130,9 @@ require __DIR__ . "/partes/encabezado_panel.php";
     <?php $cantidadRegistros = count($listaCitas); ?>
     <?php require __DIR__ . "/partes/encabezado_listado.php"; ?>
     <div class="bloque-filtros-panel">
-        <h3 class="titulo-filtros-panel">Buscar y filtrar</h3>
+        <h3 class="titulo-filtros-panel">
+            Buscar y filtrar
+        </h3>
         <form method="get" class="row g-3">
             <div class="col-md-8">
                 <label for="campo-busqueda-citas" class="form-label">
@@ -134,7 +153,9 @@ require __DIR__ . "/partes/encabezado_panel.php";
     <?php require __DIR__ . "/partes/resumen_listado.php"; ?>
     <div class="table-responsive contenedor-tabla-panel" tabindex="0" role="region" aria-label="Listado de <?= escaparPanel($datosSeccionPanel['nombre']) ?>">
         <table class="table tabla-usuarios table-hover align-middle mb-0">
-            <caption class="visually-hidden"><?= escaparPanel($datosSeccionPanel["nombre"]) ?></caption>
+            <caption class="visually-hidden">
+                <?= escaparPanel($datosSeccionPanel["nombre"]) ?>
+            </caption>
             <thead>
                 <tr>
                     <th>
@@ -156,6 +177,9 @@ require __DIR__ . "/partes/encabezado_panel.php";
                         Motivo
                     </th>
                     <th>
+                        Servicio
+                    </th>
+                    <th>
                         Acciones
                     </th>
                 </tr>
@@ -163,7 +187,7 @@ require __DIR__ . "/partes/encabezado_panel.php";
             <tbody>
                 <?php if (!$listaCitas): ?>
                     <tr>
-                        <td colspan="7" class="text-center">
+                        <td colspan="8" class="text-center">
                             <?php require __DIR__ . "/partes/estado_vacio_panel.php"; ?>
                         </td>
                     </tr>
@@ -187,6 +211,9 @@ require __DIR__ . "/partes/encabezado_panel.php";
                         </td>
                         <td>
                             <?= escaparPanel($cita["motivo"]) ?>
+                        </td>
+                        <td>
+                            <?= $cita["tipo_servicio"] !== null ? escaparPanel($cita["tipo_servicio"] . " (" . agendaDuracion((int) $cita["duracion_minutos"]) . ")") : "—" ?>
                         </td>
                         <td class="text-nowrap">
                             <a class="btn boton-borde-sienra btn-sm" href="citas.php?editar=<?= (int) $cita["id_cita"] ?>">
@@ -215,88 +242,100 @@ require __DIR__ . "/partes/encabezado_panel.php";
                 </div>
                 <form method="post">
                     <div class="modal-body">
+                        <?php require __DIR__ . "/partes/advertencias_panel.php"; ?>
                         <?php if ($errorPanel !== ""): ?>
-                            <div class="alert alert-danger">
-                                <?= escaparPanel($errorPanel) ?>
+                        <div class="alert alert-danger">
+                            <?= escaparPanel($errorPanel) ?>
+                        </div>
+                    <?php endif; ?>
+                    <input type="hidden" name="token_panel" value="<?= escaparPanel($_SESSION["token_panel"]) ?>">
+                    <input type="hidden" name="id_cita" value="<?= $idSeleccionado ?>">
+                    <input type="hidden" name="accion" value="<?= escaparPanel($accionPanel) ?>">
+                    <?php if ($accionPanel === "eliminar"): ?>
+                        <p>
+                            Se eliminará la cita número <?= $idSeleccionado ?>. Si tiene un servicio asociado, no se permitirá su eliminación.
+                        </p>
+                        <input type="hidden" name="confirmar" value="si">
+                    <?php else: ?>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label" for="campo-cliente-cita">
+                                    Cliente
+                                </label>
+                                <select class="form-select" name="cedula_cliente" id="campo-cliente-cita" required>
+                                    <?php foreach ($listaClientes as $cliente): ?>
+                                        <option value="<?= escaparPanel($cliente["cedula_cliente"]) ?>" <?= $citaSeleccionada["cedula_cliente"] === $cliente["cedula_cliente"] ? "selected" : "" ?>>
+                                            <?= escaparPanel($cliente["cedula_cliente"] . " - " . $cliente["nombre"] . " " . $cliente["apellido"]) ?>
+                                        </option>
+                                    <?php endforeach; ?>
+                                </select>
                             </div>
-                        <?php endif; ?>
-                        <input type="hidden" name="token_panel" value="<?= escaparPanel($_SESSION["token_panel"]) ?>">
-                        <input type="hidden" name="id_cita" value="<?= $idSeleccionado ?>">
-                        <input type="hidden" name="accion" value="<?= escaparPanel($accionPanel) ?>">
-                        <?php if ($accionPanel === "eliminar"): ?>
-                            <p>
-                                Se eliminará la cita número <?= $idSeleccionado ?>. Si tiene un servicio asociado, no se permitirá su eliminación.
-                            </p>
-                            <label class="form-check">
-                                <input class="form-check-input" type="checkbox" name="confirmar" value="si" required>
-                                Confirmo que quiero eliminar esta cita.
-                            </label>
-                        <?php else: ?>
-                            <div class="row g-3">
-                                <div class="col-md-6">
-                                    <label class="form-label" for="campo-cliente-cita">
-                                        Cliente
-                                    </label>
-                                    <select class="form-select" name="cedula_cliente" id="campo-cliente-cita" required>
-                                        <?php foreach ($listaClientes as $cliente): ?>
-                                            <option value="<?= escaparPanel($cliente["cedula_cliente"]) ?>" <?= $citaSeleccionada["cedula_cliente"] === $cliente["cedula_cliente"] ? "selected" : "" ?>>
-                                                <?= escaparPanel($cliente["cedula_cliente"] . " - " . $cliente["nombre"] . " " . $cliente["apellido"]) ?>
-                                            </option>
-                                        <?php endforeach; ?>
-                                    </select>
-                                </div>
-                                <div class="col-md-6">
-                                    <label class="form-label" for="campo-mascota-cita">
-                                        Mascota
-                                    </label>
-                                    <select class="form-select" name="id_mascota" id="campo-mascota-cita" required>
-                                        <?php foreach ($listaMascotas as $mascota): ?>
-                                            <option value="<?= (int) $mascota["id_mascota"] ?>" <?= (int) $citaSeleccionada["id_mascota"] === (int) $mascota["id_mascota"] ? "selected" : "" ?>>
-                                                <?= escaparPanel($mascota["nombre"] . " - cliente " . $mascota["cedula_cliente"]) ?>
-                                            </option>
-                                        <?php endforeach; ?>
-                                    </select>
-                                </div>
-                                <div class="col-md-4">
-                                    <label class="form-label" for="campo-fecha-cita">
-                                        Fecha
-                                    </label>
-                                    <input id="campo-fecha-cita" type="date" name="fecha" class="form-control" value="<?= escaparPanel($citaSeleccionada["fecha"]) ?>" required>
-                                </div>
-                                <div class="col-md-4">
-                                    <label class="form-label" for="campo-hora-cita">
-                                        Hora
-                                    </label>
-                                    <input id="campo-hora-cita" type="time" name="hora" class="form-control" value="<?= escaparPanel(substr($citaSeleccionada["hora"], 0, 5)) ?>" required>
-                                </div>
-                                <div class="col-md-4">
-                                    <label class="form-label" for="campo-estado-cita">
-                                        Estado
-                                    </label>
-                                    <input id="campo-estado-cita" name="estatus" class="form-control" maxlength="25" value="<?= escaparPanel($citaSeleccionada["estatus"]) ?>" required>
-                                </div>
-                                <div class="col-12">
-                                    <label class="form-label" for="campo-motivo-cita">
-                                        Motivo
-                                    </label>
-                                    <textarea id="campo-motivo-cita" name="motivo" class="form-control" maxlength="200" required><?= escaparPanel($citaSeleccionada["motivo"]) ?></textarea>
-                                </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="campo-mascota-cita">
+                                    Mascota
+                                </label>
+                                <select class="form-select" name="id_mascota" id="campo-mascota-cita" required>
+                                    <?php foreach ($listaMascotas as $mascota): ?>
+                                        <option value="<?= (int) $mascota["id_mascota"] ?>" <?= (int) $citaSeleccionada["id_mascota"] === (int) $mascota["id_mascota"] ? "selected" : "" ?>>
+                                            <?= escaparPanel($mascota["nombre"] . " - cliente " . $mascota["cedula_cliente"]) ?>
+                                        </option>
+                                    <?php endforeach; ?>
+                                </select>
                             </div>
-                        <?php endif; ?>
-                    </div>
-                    <div class="modal-footer">
-                        <a class="btn boton-borde-sienra" href="citas.php">
-                            Cancelar
-                        </a>
-                        <button class="btn <?= $accionPanel === "eliminar" ? "btn-danger" : "boton-sienra" ?>" type="submit">
-                            <?= $accionPanel === "eliminar" ? "Eliminar cita" : "Guardar cambios" ?>
-                        </button>
-                    </div>
-                </form>
-            </div>
+                            <div class="col-md-4">
+                                <label class="form-label" for="campo-fecha-cita">
+                                    Fecha
+                                </label>
+                                <!-- Una cita nueva se agenda desde hoy; PHP también verifica la hora. -->
+                                <input id="campo-fecha-cita" type="date" name="fecha" class="form-control" <?= $esNuevo ? 'min="' . date('Y-m-d') . '"' : '' ?> value="<?= escaparPanel($citaSeleccionada["fecha"]) ?>" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label" for="campo-hora-cita">
+                                    Hora
+                                </label>
+                                <input id="campo-hora-cita" type="time" name="hora" class="form-control" value="<?= escaparPanel(substr($citaSeleccionada["hora"], 0, 5)) ?>" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label" for="campo-estado-cita">
+                                    Estado
+                                </label>
+                                <input id="campo-estado-cita" name="estatus" class="form-control" maxlength="25" value="<?= escaparPanel($citaSeleccionada["estatus"]) ?>" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="campo-servicio-cita">
+                                    Servicio (define la duración)
+                                </label>
+                                <select id="campo-servicio-cita" name="id_tipo_servicio" class="form-select">
+                                    <option value="">Sin especificar (<?= agendaDuracion((int) $citaSeleccionada["duracion_minutos"]) ?>)</option>
+                                    <?php foreach ($tiposServicio as $tipo): ?>
+                                        <option value="<?= (int) $tipo["id_tipo_servicio"] ?>" <?= (int) $citaSeleccionada["id_tipo_servicio"] === (int) $tipo["id_tipo_servicio"] ? "selected" : "" ?>>
+                                            <?= escaparPanel($tipo["nombre"] . " (" . agendaDuracion((int) $tipo["duracion_minutos"]) . ")") ?>
+                                        </option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label" for="campo-motivo-cita">
+                                    Motivo
+                                </label>
+                                <textarea id="campo-motivo-cita" name="motivo" class="form-control" maxlength="200" required><?= escaparPanel($citaSeleccionada["motivo"]) ?></textarea>
+                            </div>
+                        </div>
+                    <?php endif; ?>
+                </div>
+                <div class="modal-footer">
+                    <a class="btn boton-borde-sienra" href="citas.php">
+                        Cancelar
+                    </a>
+                    <button class="btn <?= $accionPanel === "eliminar" ? "btn-danger" : "boton-sienra" ?>" type="submit">
+                        <?= $accionPanel === "eliminar" ? "Eliminar cita" : "Guardar cambios" ?>
+                    </button>
+                </div>
+            </form>
         </div>
     </div>
-    <div class="modal-backdrop show">
-    </div>
-    <?php endif; ?>
+</div>
+<div class="modal-backdrop show">
+</div>
+<?php endif; ?>
 <?php require __DIR__ . "/partes/pie_panel.php"; ?>

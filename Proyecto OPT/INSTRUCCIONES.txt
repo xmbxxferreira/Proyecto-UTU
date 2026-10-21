@@ -1,0 +1,69 @@
+CLÍNICA VETERINARIA SIENRA
+Instalación local para la entrega
+
+REQUISITOS
+
+XAMPP con PHP 8.2 o superior y MySQL/MariaDB. PHP necesita mysqli, gd,
+mbstring y fileinfo habilitados. Bootstrap se carga por Internet.
+La carpeta vendor está incluida: no es necesario instalar Composer.
+
+INSTALACIÓN EN UNA BASE NUEVA
+
+1. Copiá la carpeta Proyecto OPT dentro de C:\xampp\htdocs.
+2. En XAMPP, iniciá Apache y MySQL.
+3. Abrí http://localhost/phpmyadmin y entrá en Importar.
+4. Importá base_datos/veterinaria_sienra.sql para crear las tablas y el administrador.
+5. Importá base_datos/datos_prueba.sql para cargar los tres clientes y sus datos vinculados.
+6. Abrí http://localhost/Proyecto%20OPT/index.php.
+
+El archivo de estructura se importa una sola vez en una base nueva. Si ya
+tenés una base veterinaria_sienra con datos, no lo importes encima de ella.
+La conexión está en config/conexion.php: localhost, usuario root, sin
+contraseña y base veterinaria_sienra. Ajustala si tu equipo usa otros datos.
+
+ACCESOS DE PRUEBA
+
+Usuario          Contraseña
+administrador    admin1234
+lucia            lucia123
+diego            diego123
+sofia            sofia123
+
+Todos los accesos se escriben en minúsculas. Los clientes no tienen permiso
+de administrador. Para iniciar sesión también hay que completar el CAPTCHA.
+
+DATOS INCLUIDOS
+
+Tres clientes, tres mascotas con sus historias clínicas, cuatro citas y
+servicios, tres facturas con sus detalles, proveedor, producto y lote,
+vacuna, lote de vacuna y una aplicación vinculada a una mascota.
+
+Los datos, documentos y antecedentes son inventados. Los correos son ejemplos
+sin titularidad verificada: no se deben usar para enviar mensajes.
+Las cuentas y contraseñas sencillas son solo para pruebas locales.
+
+AGENDA (agenda.php)
+
+El enlace "Agenda" del encabezado de index.php abre la agenda para todos:
+visitantes (ven horarios), clientes (reservan y cancelan) y personal
+(ven el día, la sala de espera y anotan clientes sin turno).
+
+Base nueva: veterinaria_sienra.sql ya incluye la agenda.
+Base ya creada: importar UNA sola vez base_datos/migracion_agenda.sql.
+Los horarios y reglas se ajustan en config/agenda.php.
+Para reservar, un cliente necesita tener una mascota registrada: los clientes
+de prueba (lucia, diego, sofia) ya las tienen.
+
+TIENDA Y CARRITO (tienda.php, carrito.php)
+
+"Productos" y el botón "Carrito" aparecen en el encabezado de index.php.
+Todos ven los productos con stock; los usuarios con sesión los agregan al
+carrito (cada usuario tiene el suyo). El administrador agrega y edita
+productos, con imagen, desde tienda.php. El stock sale de los lotes de
+productos (sin contar los vencidos). El pago no está implementado: el
+carrito termina en un resumen del pedido.
+
+Base nueva: veterinaria_sienra.sql ya incluye la tienda.
+Base ya creada: importar UNA sola vez base_datos/migracion_tienda.sql.
+Las imágenes se guardan en assets/img/productos (se crea sola).
+

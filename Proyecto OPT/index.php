@@ -8,6 +8,20 @@ iniciarSesionSegura();
 $sesionActiva = isset($_SESSION["cedula_usuario"]);
 $nombreSesion = htmlspecialchars($_SESSION["nombre"] ?? "");
 $rolSesion = $_SESSION["rol_usuario"] ?? "cliente";
+
+// Cantidad de productos en el carrito, para mostrarla junto al botón del carrito.
+$conteoCarrito = 0;
+if ($sesionActiva) {
+    try {
+        require_once __DIR__ . "/config/conexion.php";
+        require_once __DIR__ . "/config/tienda.php";
+        $conexionIndice = (new ConexionBaseDatos())->conectar();
+        $conteoCarrito = tiendaConteoCarrito($conexionIndice, $_SESSION["cedula_usuario"]);
+        $conexionIndice->close();
+    } catch (Throwable $error) {
+        $conteoCarrito = 0;
+    }
+}
 ?>
 <!doctype html>
 <html lang="es">
@@ -56,17 +70,26 @@ $rolSesion = $_SESSION["rol_usuario"] ?? "cliente";
 
                 <div class="collapse navbar-collapse" id="menu-principal">
                     <ul class="navbar-nav mx-auto mb-3 mb-lg-0">
-                        <li class="nav-item"><a class="nav-link" href="#seccion-inicio">Inicio</a></li>
-                        <li class="nav-item"><a class="nav-link" href="#seccion-nosotros">Nosotros</a></li>
-                        <li class="nav-item"><a class="nav-link" href="#seccion-servicios">Servicios</a></li>
+                        <!-- Las secciones de la página principal están agrupadas en un menú desplegable. -->
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="menu-clinica" role="button" data-bs-toggle="dropdown" aria-expanded="false">La clínica</a>
+                            <ul class="dropdown-menu" aria-labelledby="menu-clinica">
+                                <li><a class="dropdown-item" href="#seccion-inicio">Inicio</a></li>
+                                <li><a class="dropdown-item" href="#seccion-nosotros">Nosotros</a></li>
+                                <li><a class="dropdown-item" href="#seccion-servicios">Servicios</a></li>
+                                <li><a class="dropdown-item" href="#seccion-atencion">Cómo trabajamos</a></li>
+                                <li><a class="dropdown-item" href="#seccion-ubicacion">Ubicación</a></li>
+                            </ul>
+                        </li>
+                        
                         <li class="nav-item"><a class="nav-link" href="agenda.php">Agenda</a></li>
-                        <li class="nav-item"><a class="nav-link" href="#seccion-atencion">Cómo trabajamos</a></li>
-                        <li class="nav-item"><a class="nav-link" href="#seccion-ubicacion">Ubicación</a></li>
+                        <li class="nav-item"><a class="nav-link" href="tienda.php">Productos</a></li>
                     </ul>
 
                     <?php if ($sesionActiva): ?>
                         <div class="d-flex flex-column flex-lg-row gap-2 align-items-lg-center usuario-navegacion">
                             <span>Hola, <strong><?= $nombreSesion ?></strong></span>
+                            <a class="btn boton-borde-sienra" href="carrito.php">🛒 Carrito<?php if ($conteoCarrito > 0): ?> <span class="badge text-bg-secondary"><?= (int) $conteoCarrito ?></span><?php endif; ?></a>
                             <a class="btn boton-borde-sienra" href="perfil.php">Mi perfil</a>
                             <a class="btn boton-borde-sienra" href="cerrar_sesion.php">Cerrar sesión</a>
                         </div>
