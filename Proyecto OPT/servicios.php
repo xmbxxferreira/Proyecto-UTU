@@ -131,11 +131,14 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && verificarFormularioPanel() && ($esN
 
         // No reasigna a otra mascota un servicio que ya fue facturado.
         if ($errorPanel === "") {
-            $consulta = $conexion->prepare("SELECT id_cita FROM cita WHERE id_cita = ?");
+            $consulta = $conexion->prepare("SELECT c.fecha, m.fecha_nacimiento FROM cita AS c INNER JOIN mascota AS m ON m.id_mascota = c.id_mascota WHERE c.id_cita = ?");
             $consulta->bind_param("s", $datos["id_cita"]);
             $consulta->execute();
-            if ($consulta->get_result()->num_rows !== 1) {
+            $fechasServicio = $consulta->get_result()->fetch_assoc();
+            if (!$fechasServicio) {
                 $errorPanel = "Seleccioná una cita registrada.";
+            } elseif ($datos["fecha_realizacion"] < $fechasServicio["fecha"] || $datos["fecha_realizacion"] < $fechasServicio["fecha_nacimiento"]) {
+                $errorPanel = "El servicio no puede realizarse antes de la cita ni del nacimiento de la mascota.";
             }
             $consulta->close();
             $consulta = $conexion->prepare("SELECT id_detalle FROM detalle_factura WHERE id_servicio = ?");
@@ -229,101 +232,109 @@ require __DIR__ . "/partes/encabezado_panel.php";
     <?php $cantidadRegistros = count($listaServicios); ?>
     <?php require __DIR__ . "/partes/encabezado_listado.php"; ?>
     <?php if (!$listaCitas): ?>
-        <div class="aviso-listado-panel">
-            Para registrar un servicio, primero registrá su <a href="citas.php">cita de atención</a>.
-        </div>
-    <?php endif; ?>
-    <div class="bloque-filtros-panel">
-        <h3 class="titulo-filtros-panel">Buscar y filtrar</h3>
-        <form class="row g-3 align-items-end" method="get">
-            <div class="col-md-8">
-                <label for="campo-buscar-servicio" class="form-label">
-                    Buscar servicio, mascota o veterinario
-                </label>
-                <input id="campo-buscar-servicio" class="form-control" type="search" name="busqueda" value="<?= escaparPanel($textoBusqueda) ?>" placeholder="Mascota, servicio o veterinario">
-            </div>
-            <div class="col-md-4 d-flex gap-2">
-                <button class="btn boton-sienra" type="submit">
-                    Filtrar
-                </button>
-                <a class="btn boton-borde-sienra" href="servicios.php">
-                    Limpiar
-                </a>
-            </div>
-        </form>
+    <div class="aviso-listado-panel">
+        Para registrar un servicio, primero registrá su
+        <a href="citas.php">
+            cita de atención
+        </a>
+        .
     </div>
-    <?php require __DIR__ . "/partes/resumen_listado.php"; ?>
-    <div class="table-responsive contenedor-tabla-panel" tabindex="0" role="region" aria-label="Listado de <?= escaparPanel($datosSeccionPanel['nombre']) ?>">
-        <table class="table tabla-usuarios table-hover align-middle mb-0">
-            <caption class="visually-hidden"><?= escaparPanel($datosSeccionPanel["nombre"]) ?></caption>
-            <thead>
+<?php endif; ?>
+<div class="bloque-filtros-panel">
+    <h3 class="titulo-filtros-panel">
+        Buscar y filtrar
+    </h3>
+    <form class="row g-3 align-items-end" method="get">
+        <div class="col-md-8">
+            <label for="campo-buscar-servicio" class="form-label">
+                Buscar servicio, mascota o veterinario
+            </label>
+            <input id="campo-buscar-servicio" class="form-control" type="search" name="busqueda" value="<?= escaparPanel($textoBusqueda) ?>" placeholder="Mascota, servicio o veterinario">
+        </div>
+        <div class="col-md-4 d-flex gap-2">
+            <button class="btn boton-sienra" type="submit">
+                Filtrar
+            </button>
+            <a class="btn boton-borde-sienra" href="servicios.php">
+                Limpiar
+            </a>
+        </div>
+    </form>
+</div>
+<?php require __DIR__ . "/partes/resumen_listado.php"; ?>
+<div class="table-responsive contenedor-tabla-panel" tabindex="0" role="region" aria-label="Listado de <?= escaparPanel($datosSeccionPanel['nombre']) ?>">
+    <table class="table tabla-usuarios table-hover align-middle mb-0">
+        <caption class="visually-hidden">
+            <?= escaparPanel($datosSeccionPanel["nombre"]) ?>
+        </caption>
+        <thead>
+            <tr>
+                <th>
+                    Servicio
+                </th>
+                <th>
+                    Mascota
+                </th>
+                <th>
+                    Tipo
+                </th>
+                <th>
+                    Veterinario
+                </th>
+                <th>
+                    Fecha
+                </th>
+                <th>
+                    Precio
+                </th>
+                <th>
+                    Acciones
+                </th>
+            </tr>
+        </thead>
+        <tbody>
+            <?php if (!$listaServicios): ?>
                 <tr>
-                    <th>
-                        Servicio
-                    </th>
-                    <th>
-                        Mascota
-                    </th>
-                    <th>
-                        Tipo
-                    </th>
-                    <th>
-                        Veterinario
-                    </th>
-                    <th>
-                        Fecha
-                    </th>
-                    <th>
-                        Precio
-                    </th>
-                    <th>
-                        Acciones
-                    </th>
+                    <td colspan="7">
+                        <?php require __DIR__ . "/partes/estado_vacio_panel.php"; ?>
+                    </td>
                 </tr>
-            </thead>
-            <tbody>
-                <?php if (!$listaServicios): ?>
-                    <tr>
-<td colspan="7">
-                            <?php require __DIR__ . "/partes/estado_vacio_panel.php"; ?>
-                        </td>
-                    </tr>
                 <?php endif; ?>
                 <?php foreach ($listaServicios as $fila): ?>
-                    <tr>
-                        <td>
-                            <?= (int) $fila['id_servicio'] ?>
-                        </td>
-                        <td>
-                            <?= escaparPanel($fila['mascota']) ?>
-                        </td>
-                        <td>
-                            <?= escaparPanel($fila['tipo']) ?>
-                        </td>
-                        <td>
-                            <?= escaparPanel($fila['veterinario']) ?>
-                        </td>
-                        <td>
-                            <?= escaparPanel($fila['fecha_realizacion']) ?>
-                        </td>
-                        <td>
-                            $ <?= escaparPanel($fila['precio']) ?>
-                        </td>
-                        <td>
-                            <div class="d-flex gap-2">
-                                <a class="btn btn-sm boton-borde-sienra" href="servicios.php?editar=<?= (int) $fila['id_servicio'] ?>">
-                                    Modificar
-                                </a>
-                                <a class="btn btn-sm btn-outline-danger" href="servicios.php?eliminar=<?= (int) $fila['id_servicio'] ?>">
-                                    Eliminar
-                                </a>
-                            </div>
-                        </td>
-                    </tr>
-                <?php endforeach; ?>
-            </tbody>
-        </table>
-    </div>
+                <tr>
+                    <td>
+                        <?= (int) $fila['id_servicio'] ?>
+                    </td>
+                    <td>
+                        <?= escaparPanel($fila['mascota']) ?>
+                    </td>
+                    <td>
+                        <?= escaparPanel($fila['tipo']) ?>
+                    </td>
+                    <td>
+                        <?= escaparPanel($fila['veterinario']) ?>
+                    </td>
+                    <td>
+                        <?= escaparPanel($fila['fecha_realizacion']) ?>
+                    </td>
+                    <td>
+                        $ <?= escaparPanel($fila['precio']) ?>
+                    </td>
+                    <td>
+                        <div class="d-flex gap-2">
+                            <a class="btn btn-sm boton-borde-sienra" href="servicios.php?editar=<?= (int) $fila['id_servicio'] ?>">
+                                Modificar
+                            </a>
+                            <a class="btn btn-sm btn-outline-danger" href="servicios.php?eliminar=<?= (int) $fila['id_servicio'] ?>">
+                                Eliminar
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+            <?php endforeach; ?>
+        </tbody>
+    </table>
+</div>
 </section>
 <?php if ($esNuevo || $hayServicio): ?>
     <div class="modal show d-block" role="dialog" aria-modal="true" aria-labelledby="titulo-servicio">
@@ -339,175 +350,175 @@ require __DIR__ . "/partes/encabezado_panel.php";
                         </a>
                     </div>
                     <div class="modal-body">
+                        <?php require __DIR__ . "/partes/advertencias_panel.php"; ?>
                         <?php if ($errorPanel !== ''): ?>
-                            <div class="alert alert-danger">
-                                <?= escaparPanel($errorPanel) ?>
+                        <div class="alert alert-danger">
+                            <?= escaparPanel($errorPanel) ?>
+                        </div>
+                    <?php endif; ?>
+                    <input type="hidden" name="token_panel" value="<?= escaparPanel($_SESSION['token_panel']) ?>">
+                    <input type="hidden" name="id_servicio" value="<?= $idServicio ?>">
+                    <input type="hidden" name="accion" value="<?= $esNuevo ? 'agregar' : escaparPanel($accion) ?>">
+                    <?php if ($accion === 'eliminar'): ?>
+                        <p>
+                            Se eliminarán el servicio, sus atenciones y los datos de su tipo. Si está facturado, no se eliminará.
+                        </p>
+                        <input type="hidden" name="confirmar" value="si">
+                    <?php else: ?>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label" for="selector-cita">
+                                    Cita
+                                </label>
+                                <select id="selector-cita" class="form-select" name="id_cita" required>
+                                    <option value="">
+                                        Seleccioná una cita
+                                    </option>
+                                    <?php foreach ($listaCitas as $opcion): ?>
+                                        <option value="<?= (int) $opcion['id_cita'] ?>" <?= (string) $datos['id_cita'] === (string) $opcion['id_cita'] ? 'selected' : '' ?>>
+                                            <?= escaparPanel($opcion['etiqueta']) ?>
+                                        </option>
+                                    <?php endforeach; ?>
+                                </select>
                             </div>
-                        <?php endif; ?>
-                        <input type="hidden" name="token_panel" value="<?= escaparPanel($_SESSION['token_panel']) ?>">
-                        <input type="hidden" name="id_servicio" value="<?= $idServicio ?>">
-                        <input type="hidden" name="accion" value="<?= $esNuevo ? 'agregar' : escaparPanel($accion) ?>">
-                        <?php if ($accion === 'eliminar'): ?>
-                            <p>
-                                Se eliminarán el servicio, sus atenciones y los datos de su tipo. Si está facturado, no se eliminará.
+                            <div class="col-md-6">
+                                <label class="form-label" for="selector-veterinario">
+                                    Veterinario
+                                </label>
+                                <select id="selector-veterinario" class="form-select" name="cedula_empleado" required>
+                                    <option value="">
+                                        Seleccioná un veterinario
+                                    </option>
+                                    <?php foreach ($listaVeterinarios as $opcion): ?>
+                                        <option value="<?= escaparPanel($opcion['cedula_empleado']) ?>" <?= $datos['cedula_empleado'] === $opcion['cedula_empleado'] ? 'selected' : '' ?>>
+                                            <?= escaparPanel($opcion['nombre']) ?>
+                                        </option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label" for="campo-precio-servicio">
+                                    Precio
+                                </label>
+                                <input id="campo-precio-servicio" class="form-control" type="number" step="0.01" min="0" max="99999999.99" name="precio" value="<?= escaparPanel($datos['precio']) ?>" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label" for="campo-fecha-servicio">
+                                    Fecha realizada
+                                </label>
+                                <input id="campo-fecha-servicio" class="form-control" type="date" name="fecha_realizacion" max="<?= date('Y-m-d') ?>" value="<?= escaparPanel($datos['fecha_realizacion']) ?>" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label" for="campo-duracion-servicio">
+                                    Duración (minutos)
+                                </label>
+                                <input id="campo-duracion-servicio" class="form-control" type="number" min="0" step="1" name="duracion_minutos" value="<?= escaparPanel($datos['duracion_minutos']) ?>" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="campo-observacion-servicio">
+                                    Observación
+                                </label>
+                                <textarea id="campo-observacion-servicio" class="form-control" name="observacion" maxlength="255"><?= escaparPanel($datos['observacion']) ?></textarea>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="campo-atenciones">
+                                    Atenciones realizadas
+                                </label>
+                                <textarea id="campo-atenciones" class="form-control" name="atenciones" maxlength="20000"><?= escaparPanel($datos['atenciones']) ?></textarea>
+                                <small>
+                                    Una atención por renglón. Quitar una de la lista la elimina al guardar.
+                                </small>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label" for="selector-tipo-servicio">
+                                    Tipo de servicio
+                                </label>
+                                <select id="selector-tipo-servicio" class="form-select" name="tipo_servicio" <?= $esNuevo ? '' : 'disabled' ?>>
+                                    <?php foreach ($tiposServicio as $tipo => $tabla): ?>
+                                        <option value="<?= $tipo ?>" <?= $datos['tipo_servicio'] === $tipo ? 'selected' : '' ?>>
+                                            <?= ucfirst($tipo) ?>
+                                        </option>
+                                    <?php endforeach; ?>
+                                </select>
+                                <?php if (!$esNuevo): ?>
+                                    <input type="hidden" name="tipo_servicio" value="<?= escaparPanel($datos['tipo_servicio']) ?>">
+                                <?php endif; ?>
+                            </div>
+                        </div>
+                        <?php if ($esNuevo): ?>
+                            <p class="aviso-listado-panel mt-3">
+                                Completá solamente el bloque del tipo de servicio elegido. Los datos de los otros tipos no se guardan.
                             </p>
-                            <label class="form-check">
-                                <input class="form-check-input" type="checkbox" name="confirmar" value="si" required>
-                                Confirmo la baja completa.
-                            </label>
-                        <?php else: ?>
-                            <div class="row g-3">
-                                <div class="col-md-6">
-                                    <label class="form-label" for="selector-cita">
-                                        Cita
-                                    </label>
-                                    <select id="selector-cita" class="form-select" name="id_cita" required>
-                                        <option value="">
-                                            Seleccioná una cita
-                                        </option>
-                                        <?php foreach ($listaCitas as $opcion): ?>
-                                            <option value="<?= (int) $opcion['id_cita'] ?>" <?= (string) $datos['id_cita'] === (string) $opcion['id_cita'] ? 'selected' : '' ?>>
-                                                <?= escaparPanel($opcion['etiqueta']) ?>
-                                            </option>
-                                        <?php endforeach; ?>
-                                    </select>
-                                </div>
-                                <div class="col-md-6">
-                                    <label class="form-label" for="selector-veterinario">
-                                        Veterinario
-                                    </label>
-                                    <select id="selector-veterinario" class="form-select" name="cedula_empleado" required>
-                                        <option value="">
-                                            Seleccioná un veterinario
-                                        </option>
-                                        <?php foreach ($listaVeterinarios as $opcion): ?>
-                                            <option value="<?= escaparPanel($opcion['cedula_empleado']) ?>" <?= $datos['cedula_empleado'] === $opcion['cedula_empleado'] ? 'selected' : '' ?>>
-                                                <?= escaparPanel($opcion['nombre']) ?>
-                                            </option>
-                                        <?php endforeach; ?>
-                                    </select>
-                                </div>
-                                <div class="col-md-4">
-                                    <label class="form-label" for="campo-precio-servicio">
-                                        Precio
-                                    </label>
-                                    <input id="campo-precio-servicio" class="form-control" type="number" step="0.01" min="0" max="99999999.99" name="precio" value="<?= escaparPanel($datos['precio']) ?>" required>
-                                </div>
-                                <div class="col-md-4">
-                                    <label class="form-label" for="campo-fecha-servicio">
-                                        Fecha realizada
-                                    </label>
-                                    <input id="campo-fecha-servicio" class="form-control" type="date" name="fecha_realizacion" value="<?= escaparPanel($datos['fecha_realizacion']) ?>" required>
-                                </div>
-                                <div class="col-md-4">
-                                    <label class="form-label" for="campo-duracion-servicio">
-                                        Duración (minutos)
-                                    </label>
-                                    <input id="campo-duracion-servicio" class="form-control" type="number" min="0" step="1" name="duracion_minutos" value="<?= escaparPanel($datos['duracion_minutos']) ?>" required>
-                                </div>
-                                <div class="col-md-6">
-                                    <label class="form-label" for="campo-observacion-servicio">
-                                        Observación
-                                    </label>
-                                    <textarea id="campo-observacion-servicio" class="form-control" name="observacion" maxlength="255"><?= escaparPanel($datos['observacion']) ?></textarea>
-                                </div>
-                                <div class="col-md-6">
-                                    <label class="form-label" for="campo-atenciones">
-                                        Atenciones realizadas
-                                    </label>
-                                    <textarea id="campo-atenciones" class="form-control" name="atenciones" maxlength="20000"><?= escaparPanel($datos['atenciones']) ?></textarea>
-                                    <small>
-                                        Una atención por renglón. Quitar una de la lista la elimina al guardar.
-                                    </small>
-                                </div>
-                                <div class="col-12">
-                                    <label class="form-label" for="selector-tipo-servicio">
-                                        Tipo de servicio
-                                    </label>
-                                    <select id="selector-tipo-servicio" class="form-select" name="tipo_servicio" <?= $esNuevo ? '' : 'disabled' ?>>
-                                        <?php foreach ($tiposServicio as $tipo => $tabla): ?>
-                                            <option value="<?= $tipo ?>" <?= $datos['tipo_servicio'] === $tipo ? 'selected' : '' ?>>
-                                                <?= ucfirst($tipo) ?>
-                                            </option>
-                                        <?php endforeach; ?>
-                                    </select>
-                                    <?php if (!$esNuevo): ?>
-                                        <input type="hidden" name="tipo_servicio" value="<?= escaparPanel($datos['tipo_servicio']) ?>">
-                                    <?php endif; ?>
-                                </div>
-                            </div>
-                            <?php if ($esNuevo): ?>
-                                <p class="aviso-listado-panel mt-3">Completá solamente el bloque del tipo de servicio elegido. Los datos de los otros tipos no se guardan.</p>
                             <?php endif; ?>
                             <?php if ($esNuevo || $datos['tipo_servicio'] === 'consulta'): ?>
-                                <fieldset class="border rounded p-3 mt-3">
-                                    <legend class="h6">
-                                        Solo para consulta
-                                    </legend>
-                                    <label for="campo-tipo-consulta" class="form-label">
-                                        Tipo de consulta
-                                    </label>
-                                    <input id="campo-tipo-consulta" class="form-control" name="tipo_consulta" maxlength="80" value="<?= escaparPanel($datos['tipo_consulta']) ?>">
-                                </fieldset>
+                            <fieldset class="border rounded p-3 mt-3">
+                                <legend class="h6">
+                                    Solo para consulta
+                                </legend>
+                                <label for="campo-tipo-consulta" class="form-label">
+                                    Tipo de consulta
+                                </label>
+                                <input id="campo-tipo-consulta" class="form-control" name="tipo_consulta" maxlength="80" value="<?= escaparPanel($datos['tipo_consulta']) ?>">
+                            </fieldset>
                             <?php endif; ?>
                             <?php if ($esNuevo || $datos['tipo_servicio'] === 'cirugia'): ?>
-                                <fieldset class="border rounded p-3 mt-3">
-                                    <legend class="h6">
-                                        Solo para cirugía
-                                    </legend>
-                                    <label for="campo-tipo-cirugia" class="form-label">
-                                        Tipo de cirugía
-                                    </label>
-                                    <input id="campo-tipo-cirugia" class="form-control" name="tipo_cirugia" maxlength="100" value="<?= escaparPanel($datos['tipo_cirugia']) ?>">
-                                </fieldset>
+                            <fieldset class="border rounded p-3 mt-3">
+                                <legend class="h6">
+                                    Solo para cirugía
+                                </legend>
+                                <label for="campo-tipo-cirugia" class="form-label">
+                                    Tipo de cirugía
+                                </label>
+                                <input id="campo-tipo-cirugia" class="form-control" name="tipo_cirugia" maxlength="100" value="<?= escaparPanel($datos['tipo_cirugia']) ?>">
+                            </fieldset>
                             <?php endif; ?>
                             <?php if ($esNuevo || $datos['tipo_servicio'] === 'guarderia'): ?>
-                                <fieldset class="border rounded p-3 mt-3">
-                                    <legend class="h6">
-                                        Solo para guardería
-                                    </legend>
-                                    <div class="row g-3">
-                                        <?php foreach (['fecha_hora_ingreso' => 'Ingreso', 'fecha_hora_salida' => 'Salida (opcional)', 'estado_estadia' => 'Estado de la estadía', 'cantidad_animales' => 'Cantidad de animales', 'espacios_disponibles' => 'Espacios disponibles'] as $campo => $etiqueta): ?>
-                                            <div class="col-md-6">
-                                                <label for="campo-<?= $campo ?>" class="form-label">
-                                                    <?= $etiqueta ?>
-                                                </label>
-                                                <input id="campo-<?= $campo ?>" class="form-control" name="<?= $campo ?>" type="<?= strpos($campo, 'fecha_') === 0 ? 'datetime-local' : ($campo === 'estado_estadia' ? 'text' : 'number') ?>" value="<?= escaparPanel(strpos($campo, 'fecha_') === 0 ? str_replace(' ', 'T', substr((string) $datos[$campo], 0, 16)) : $datos[$campo]) ?>">
-                                            </div>
-                                        <?php endforeach; ?>
-                                    </div>
-                                </fieldset>
+                            <fieldset class="border rounded p-3 mt-3">
+                                <legend class="h6">
+                                    Solo para guardería
+                                </legend>
+                                <div class="row g-3">
+                                    <?php foreach (['fecha_hora_ingreso' => 'Ingreso', 'fecha_hora_salida' => 'Salida (opcional)', 'estado_estadia' => 'Estado de la estadía', 'cantidad_animales' => 'Cantidad de animales', 'espacios_disponibles' => 'Espacios disponibles'] as $campo => $etiqueta): ?>
+                                        <div class="col-md-6">
+                                            <label for="campo-<?= $campo ?>" class="form-label">
+                                                <?= $etiqueta ?>
+                                            </label>
+                                            <input id="campo-<?= $campo ?>" class="form-control" name="<?= $campo ?>" type="<?= strpos($campo, 'fecha_') === 0 ? 'datetime-local' : ($campo === 'estado_estadia' ? 'text' : 'number') ?>" value="<?= escaparPanel(strpos($campo, 'fecha_') === 0 ? str_replace(' ', 'T', substr((string) $datos[$campo], 0, 16)) : $datos[$campo]) ?>">
+                                        </div>
+                                    <?php endforeach; ?>
+                                </div>
+                            </fieldset>
                             <?php endif; ?>
                             <?php if ($esNuevo || $datos['tipo_servicio'] === 'acicalamiento'): ?>
-                                <fieldset class="border rounded p-3 mt-3">
-                                    <legend class="h6">
-                                        Solo para acicalamiento
-                                    </legend>
-                                    <label for="campo-alergias-servicio" class="form-label">
-                                        Alergias observadas
-                                    </label>
-                                    <input id="campo-alergias-servicio" class="form-control mb-3" name="alergias_observadas" maxlength="200" value="<?= escaparPanel($datos['alergias_observadas']) ?>">
-                                    <label for="campo-descubrimientos" class="form-label">
-                                        Descubrimientos
-                                    </label>
-                                    <input id="campo-descubrimientos" class="form-control" name="descubrimientos" maxlength="255" value="<?= escaparPanel($datos['descubrimientos']) ?>">
-                                </fieldset>
+                            <fieldset class="border rounded p-3 mt-3">
+                                <legend class="h6">
+                                    Solo para acicalamiento
+                                </legend>
+                                <label for="campo-alergias-servicio" class="form-label">
+                                    Alergias observadas
+                                </label>
+                                <input id="campo-alergias-servicio" class="form-control mb-3" name="alergias_observadas" maxlength="200" value="<?= escaparPanel($datos['alergias_observadas']) ?>">
+                                <label for="campo-descubrimientos" class="form-label">
+                                    Descubrimientos
+                                </label>
+                                <input id="campo-descubrimientos" class="form-control" name="descubrimientos" maxlength="255" value="<?= escaparPanel($datos['descubrimientos']) ?>">
+                            </fieldset>
                             <?php endif; ?>
                         <?php endif; ?>
-                    </div>
-                    <div class="modal-footer">
-                        <a class="btn boton-borde-sienra" href="servicios.php">
-                            Cancelar
-                        </a>
-                        <button class="btn <?= $accion === 'eliminar' ? 'btn-danger' : 'boton-sienra' ?>" type="submit">
-                            <?= $accion === 'eliminar' ? 'Eliminar servicio' : 'Guardar' ?>
-                        </button>
-                    </div>
-                </form>
+                        </div>
+                        <div class="modal-footer">
+                            <a class="btn boton-borde-sienra" href="servicios.php">
+                                Cancelar
+                            </a>
+                            <button class="btn <?= $accion === 'eliminar' ? 'btn-danger' : 'boton-sienra' ?>" type="submit">
+                                <?= $accion === 'eliminar' ? 'Eliminar servicio' : 'Guardar' ?>
+                            </button>
+                        </div>
+                    </form>
+                </div>
             </div>
         </div>
-    </div>
-    <div class="modal-backdrop show">
-    </div>
-    <?php endif; ?>
+        <div class="modal-backdrop show">
+        </div>
+        <?php endif; ?>
 <?php require __DIR__ . "/partes/pie_panel.php"; ?>

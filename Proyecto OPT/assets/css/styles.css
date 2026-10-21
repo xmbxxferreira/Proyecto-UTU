@@ -914,6 +914,82 @@ h2 {
 }
 
 /* Tarjetas de inicio: cada una contiene las funciones de una misma área. */
+.resumen-inicio-panel,
+.orientacion-panel {
+    max-width: 78rem;
+    margin-bottom: 1.75rem;
+}
+
+.tarjeta-resumen-panel {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 1.3rem;
+    color: var(--texto-sienra);
+    text-decoration: none;
+    background: var(--blanco-sienra);
+    border: 1px solid var(--borde-sienra);
+    border-left: 4px solid var(--violeta-sienra);
+    border-radius: 0.85rem;
+}
+
+.tarjeta-resumen-panel:hover {
+    color: var(--violeta-oscuro-sienra);
+    border-color: var(--violeta-sienra);
+}
+
+.nombre-resumen-panel {
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.numero-resumen-panel {
+    margin: 0.2rem 0;
+    color: var(--violeta-sienra);
+    font-size: 2.6rem;
+    line-height: 1.2;
+}
+
+.detalle-resumen-panel {
+    margin-bottom: 0.75rem;
+    color: var(--texto-suave-sienra);
+    font-size: 0.85rem;
+}
+
+.enlace-resumen-panel {
+    margin-top: auto;
+    color: var(--violeta-sienra);
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.orientacion-panel {
+    padding: 1rem 1.2rem;
+    background: var(--lavanda-sienra);
+    border-radius: 0.8rem;
+}
+
+.orientacion-panel > span {
+    display: block;
+    margin-top: 0.35rem;
+    color: var(--texto-suave-sienra);
+    font-size: 0.88rem;
+}
+
+.inicio-areas-panel .contador-area-panel {
+    min-width: 4.5rem;
+    text-align: center;
+}
+
+.inicio-areas-panel .contador-area-panel strong {
+    font-size: 1.5rem;
+    line-height: 1.2;
+}
+
+.inicio-areas-panel .contador-area-panel small {
+    font-size: 0.72rem;
+}
+
 .inicio-areas-panel {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1216,6 +1292,11 @@ h2 {
 }
 
 /* Las ventanas del panel se abren desde PHP y se cierran con un enlace. */
+.tiene-confirmacion-eliminar .modal:not(.confirmacion-eliminar-panel),
+.tiene-confirmacion-eliminar .modal-backdrop:not(.fondo-confirmacion-panel) {
+    display: none !important;
+}
+
 .pagina-panel .modal {
     z-index: 1200;
 }
@@ -1569,3 +1650,30 @@ h2 {
         flex-direction: column;
     }
 }
+
+/* La agenda no tiene barra lateral: el contenido usa todo el ancho y queda centrado. */
+.pagina-agenda .contenido-panel {
+    margin-left: auto;
+    margin-right: auto;
+    max-width: 80rem;
+}
+
+/* Tienda de productos y carrito */
+.cuadricula-productos { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 1.25rem; }
+.tarjeta-producto { display: flex; flex-direction: column; overflow: hidden; background: #fff; border: 1px solid var(--borde-sienra); border-radius: 1rem; box-shadow: 0 0.4rem 1.2rem rgba(59, 31, 67, 0.06); }
+.imagen-producto { display: flex; align-items: center; justify-content: center; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: var(--fondo-claro-sienra); font-size: 3.5rem; }
+.cuerpo-producto { display: flex; flex: 1; flex-direction: column; gap: 0.5rem; padding: 1rem; }
+.precio-producto { font-size: 1.3rem; font-weight: 700; color: var(--violeta-sienra); }
+.miniatura-producto { display: inline-flex; align-items: center; justify-content: center; width: 3rem; height: 3rem; flex-shrink: 0; object-fit: cover; border-radius: 0.6rem; background: var(--fondo-claro-sienra); }
+.selector-cantidad { display: inline-flex; align-items: center; overflow: hidden; border: 1px solid var(--borde-sienra); border-radius: 0.6rem; background: #fff; }
+.selector-cantidad button { width: 2.4rem; height: 2.4rem; border: 0; background: var(--fondo-claro-sienra); font-size: 1.25rem; line-height: 1; }
+.selector-cantidad button:hover { background: var(--borde-sienra); }
+.selector-cantidad input { width: 3rem; border: 0; text-align: center; -moz-appearance: textfield; }
+.selector-cantidad input::-webkit-inner-spin-button, .selector-cantidad input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+
+/* Menú desplegable de la barra superior: mismo estilo oscuro que el encabezado. */
+.barra-navegacion-sienra .dropdown-menu { padding: 0.4rem; background: rgba(42, 37, 45, 0.98); border: 1px solid rgba(185, 167, 219, 0.22); border-radius: 0.8rem; box-shadow: 0 0.7rem 2rem rgba(26, 18, 28, 0.3); }
+.barra-navegacion-sienra .dropdown-item { padding: 0.55rem 0.9rem; border-radius: 0.5rem; color: rgba(255, 255, 255, 0.82); font-size: 0.94rem; font-weight: 600; }
+.barra-navegacion-sienra .dropdown-item:hover,
+.barra-navegacion-sienra .dropdown-item:focus { background: rgba(185, 167, 219, 0.18); color: var(--blanco-sienra); }
+@media (min-width: 992px) { .barra-navegacion-sienra .dropdown-menu { margin-top: 0.6rem; min-width: 11rem; } }

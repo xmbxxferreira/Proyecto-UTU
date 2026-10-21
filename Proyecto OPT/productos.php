@@ -100,7 +100,9 @@ require __DIR__ . "/partes/encabezado_panel.php";
     <?php $cantidadRegistros = count($listaProductos); ?>
     <?php require __DIR__ . "/partes/encabezado_listado.php"; ?>
     <div class="bloque-filtros-panel">
-        <h3 class="titulo-filtros-panel">Buscar y filtrar</h3>
+        <h3 class="titulo-filtros-panel">
+            Buscar y filtrar
+        </h3>
         <form class="row g-3 align-items-end" action="productos.php" method="get">
             <div class="col-12 col-md-8">
                 <label class="form-label" for="campo-busqueda-productos">
@@ -123,7 +125,9 @@ require __DIR__ . "/partes/encabezado_panel.php";
     <?php require __DIR__ . "/partes/resumen_listado.php"; ?>
     <div class="table-responsive contenedor-tabla-panel" tabindex="0" role="region" aria-label="Listado de <?= escaparPanel($datosSeccionPanel['nombre']) ?>">
         <table class="table tabla-usuarios table-hover align-middle mb-0">
-            <caption class="visually-hidden"><?= escaparPanel($datosSeccionPanel["nombre"]) ?></caption>
+            <caption class="visually-hidden">
+                <?= escaparPanel($datosSeccionPanel["nombre"]) ?>
+            </caption>
             <thead>
                 <tr>
                     <th>
@@ -146,11 +150,11 @@ require __DIR__ . "/partes/encabezado_panel.php";
             <tbody>
                 <?php if (!$listaProductos): ?>
                     <tr>
-<td colspan="5">
+                        <td colspan="5">
                             <?php require __DIR__ . "/partes/estado_vacio_panel.php"; ?>
                         </td>
                     </tr>
-                <?php endif; ?>
+                    <?php endif; ?>
                 <?php foreach ($listaProductos as $producto): ?>
                     <tr>
                         <td>
@@ -197,93 +201,95 @@ require __DIR__ . "/partes/encabezado_panel.php";
                         </a>
                     </div>
                     <div class="modal-body">
+                        <?php require __DIR__ . "/partes/advertencias_panel.php"; ?>
                         <?php if ($errorPanel): ?>
-                            <div class="alert alert-danger" role="alert">
-                                <?= escaparPanel($errorPanel) ?>
-                            </div>
+                        <div class="alert alert-danger" role="alert">
+                            <?= escaparPanel($errorPanel) ?>
+                        </div>
                         <?php endif; ?>
                         <?php if ($esNuevo): ?>
-                            <label class="form-label" for="campo-sku-producto">
-                                SKU
-                            </label>
-                            <input id="campo-sku-producto" name="sku" class="form-control mb-3" maxlength="40" value="<?= escaparPanel($productoEditar['sku']) ?>" required>
-                        <?php else: ?>
-                            <p>
-                                SKU:
-                                <strong>
-                                    <?= escaparPanel($productoEditar["sku"]) ?>
-                                </strong>
-                            </p>
-                        <?php endif; ?>
-                        <label class="form-label" for="campo-nombre-producto">
-                            Nombre
+                        <label class="form-label" for="campo-sku-producto">
+                            SKU
                         </label>
-                        <input id="campo-nombre-producto" class="form-control mb-3" name="nombre" maxlength="100" value="<?= escaparPanel($productoEditar["nombre"]) ?>" required>
-                        <label class="form-label" for="campo-precio-producto">
-                            Precio
-                        </label>
-                        <input id="campo-precio-producto" class="form-control" type="number" name="precio" min="0" max="99999999.99" step="0.01" value="<?= escaparPanel($productoEditar["precio"]) ?>" required>
-                    </div>
-                    <div class="modal-footer">
-                        <a class="btn boton-borde-sienra" href="productos.php">
-                            Cancelar
-                        </a>
-                        <button class="btn boton-sienra" type="submit">
-                            Guardar cambios
-                        </button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
-    <div class="modal-backdrop show">
-    </div>
-    <?php endif; ?>
-<?php if ($productoEliminar): ?>
-    <div class="modal show d-block" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="titulo-eliminar-producto">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content">
-                <form action="productos.php" method="post">
-                    <input type="hidden" name="token_panel" value="<?= escaparPanel($_SESSION["token_panel"]) ?>">
-                    <input type="hidden" name="accion" value="eliminar">
-                    <input type="hidden" name="sku" value="<?= escaparPanel($productoEliminar["sku"]) ?>">
-                    <div class="modal-header">
-                        <h2 class="modal-title fs-5" id="titulo-eliminar-producto">
-                            Eliminar producto
-                        </h2>
-                        <a class="btn-close" href="productos.php" aria-label="Cerrar">
-                        </a>
-                    </div>
-                    <div class="modal-body">
-                        <?php if ($errorPanel): ?>
-                            <div class="alert alert-danger" role="alert">
-                                <?= escaparPanel($errorPanel) ?>
-                            </div>
-                        <?php endif; ?>
+                        <input id="campo-sku-producto" name="sku" class="form-control mb-3" maxlength="40" value="<?= escaparPanel($productoEditar['sku']) ?>" required>
+                    <?php else: ?>
                         <p>
-                            ¿Querés eliminar el producto
+                            SKU:
                             <strong>
-                                <?= escaparPanel($productoEliminar["nombre"]) ?>
+                                <?= escaparPanel($productoEditar["sku"]) ?>
                             </strong>
-                            ?
                         </p>
-                        <p class="mb-0">
-                            No se eliminarán productos relacionados con lotes o facturas.
-                        </p>
-                    </div>
-                    <div class="modal-footer">
-                        <a class="btn boton-borde-sienra" href="productos.php">
-                            Cancelar
-                        </a>
-                        <button class="btn btn-danger" type="submit">
-                            Eliminar producto
-                        </button>
-                    </div>
-                </form>
-            </div>
+                    <?php endif; ?>
+                    <label class="form-label" for="campo-nombre-producto">
+                        Nombre
+                    </label>
+                    <input id="campo-nombre-producto" class="form-control mb-3" name="nombre" maxlength="100" value="<?= escaparPanel($productoEditar["nombre"]) ?>" required>
+                    <label class="form-label" for="campo-precio-producto">
+                        Precio
+                    </label>
+                    <input id="campo-precio-producto" class="form-control" type="number" name="precio" min="0" max="99999999.99" step="0.01" value="<?= escaparPanel($productoEditar["precio"]) ?>" required>
+                </div>
+                <div class="modal-footer">
+                    <a class="btn boton-borde-sienra" href="productos.php">
+                        Cancelar
+                    </a>
+                    <button class="btn boton-sienra" type="submit">
+                        Guardar cambios
+                    </button>
+                </div>
+            </form>
         </div>
     </div>
-    <div class="modal-backdrop show">
+</div>
+<div class="modal-backdrop show">
+</div>
+<?php endif; ?>
+<?php if ($productoEliminar): ?>
+<div class="modal show d-block" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="titulo-eliminar-producto">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form action="productos.php" method="post">
+                <input type="hidden" name="token_panel" value="<?= escaparPanel($_SESSION["token_panel"]) ?>">
+                <input type="hidden" name="accion" value="eliminar">
+                <input type="hidden" name="sku" value="<?= escaparPanel($productoEliminar["sku"]) ?>">
+                <div class="modal-header">
+                    <h2 class="modal-title fs-5" id="titulo-eliminar-producto">
+                        Eliminar producto
+                    </h2>
+                    <a class="btn-close" href="productos.php" aria-label="Cerrar">
+                    </a>
+                </div>
+                <div class="modal-body">
+                    <?php require __DIR__ . "/partes/advertencias_panel.php"; ?>
+                        <?php if ($errorPanel): ?>
+                    <div class="alert alert-danger" role="alert">
+                        <?= escaparPanel($errorPanel) ?>
+                    </div>
+                <?php endif; ?>
+                <p>
+                    ¿Querés eliminar el producto
+                    <strong>
+                        <?= escaparPanel($productoEliminar["nombre"]) ?>
+                    </strong>
+                    ?
+                </p>
+                <p class="mb-0">
+                    No se eliminarán productos relacionados con lotes o facturas.
+                </p>
+            </div>
+            <div class="modal-footer">
+                <a class="btn boton-borde-sienra" href="productos.php">
+                    Cancelar
+                </a>
+                <button class="btn btn-danger" type="submit">
+                    Eliminar producto
+                </button>
+            </div>
+        </form>
     </div>
-    <?php endif; ?>
+</div>
+</div>
+<div class="modal-backdrop show">
+</div>
+<?php endif; ?>
 <?php require __DIR__ . "/partes/pie_panel.php"; ?>

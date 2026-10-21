@@ -74,8 +74,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && verificarFormularioPanel()) {
             $consulta->execute();
             $fechas = $consulta->get_result()->fetch_assoc();
             $consulta->close();
-            if (!$fechas || $datos["fecha_administracion"] > $fechas["fecha_vencimiento"] || $datos["fecha_administracion"] < $fechas["fecha_nacimiento"] || $datos["fecha_administracion"] > date("Y-m-d")) {
-                $errorPanel = "La fecha debe estar entre el nacimiento y el vencimiento del lote, y no puede ser futura.";
+            if (!$fechas || $datos["fecha_administracion"] < $fechas["fecha_nacimiento"] || $datos["fecha_administracion"] . " " . $datos["hora_administracion"] > date("Y-m-d H:i")) {
+                $errorPanel = "La aplicación no puede ser anterior al nacimiento ni estar en una fecha u hora futura.";
+            } elseif ($datos["fecha_administracion"] > $fechas["fecha_vencimiento"]) {
+                agregarAdvertenciaPanel("La aplicación indicada es posterior al vencimiento del lote. Se permite registrar el antecedente, pero revisá este dato: no autoriza usar una vacuna vencida.");
             }
         }
 
@@ -127,115 +129,127 @@ require __DIR__ . "/partes/encabezado_panel.php";
     <?php $cantidadRegistros = count($listaRegistros); ?>
     <?php require __DIR__ . "/partes/encabezado_listado.php"; ?>
     <?php if (!$listaMascotas || !$listaLotes): ?>
-        <div class="aviso-listado-panel">
-            Para registrar una aplicación necesitás una <a href="mascotas.php">mascota</a> y un <a href="lotes_vacunas.php">lote de vacuna</a> registrados.
-        </div>
-    <?php endif; ?>
-    <div class="bloque-filtros-panel">
-        <h3 class="titulo-filtros-panel">Buscar y filtrar</h3>
-        <form id="formulario-busqueda-vacunaciones" method="get" action="vacunaciones.php" class="row g-3 align-items-end">
-            <div class="col-md-8">
-                <label class="form-label" for="campo-busqueda">
-                    Buscar vacunación
-                </label>
-                <input id="campo-busqueda" name="busqueda" type="search" class="form-control" value="<?= escaparPanel($textoBusqueda) ?>" placeholder="Mascota, vacuna, lote o veterinario">
-            </div>
-            <div class="col-6 col-md-2 d-grid">
-                <button class="btn boton-sienra" type="submit">
-                    Filtrar
-                </button>
-            </div>
-            <div class="col-6 col-md-2 d-grid">
-                <a class="btn boton-borde-sienra" href="vacunaciones.php">
-                    Limpiar
-                </a>
-            </div>
-        </form>
+    <div class="aviso-listado-panel">
+        Para registrar una aplicación necesitás una
+        <a href="mascotas.php">
+            mascota
+        </a>
+        y un
+        <a href="lotes_vacunas.php">
+            lote de vacuna
+        </a>
+        registrados.
     </div>
-    <?php require __DIR__ . "/partes/resumen_listado.php"; ?>
-    <div class="table-responsive contenedor-tabla-panel" tabindex="0" role="region" aria-label="Listado de <?= escaparPanel($datosSeccionPanel['nombre']) ?>">
-        <table class="table tabla-usuarios table-hover align-middle mb-0">
-            <caption class="visually-hidden"><?= escaparPanel($datosSeccionPanel["nombre"]) ?></caption>
-            <thead>
+<?php endif; ?>
+<div class="bloque-filtros-panel">
+    <h3 class="titulo-filtros-panel">
+        Buscar y filtrar
+    </h3>
+    <form id="formulario-busqueda-vacunaciones" method="get" action="vacunaciones.php" class="row g-3 align-items-end">
+        <div class="col-md-8">
+            <label class="form-label" for="campo-busqueda">
+                Buscar vacunación
+            </label>
+            <input id="campo-busqueda" name="busqueda" type="search" class="form-control" value="<?= escaparPanel($textoBusqueda) ?>" placeholder="Mascota, vacuna, lote o veterinario">
+        </div>
+        <div class="col-6 col-md-2 d-grid">
+            <button class="btn boton-sienra" type="submit">
+                Filtrar
+            </button>
+        </div>
+        <div class="col-6 col-md-2 d-grid">
+            <a class="btn boton-borde-sienra" href="vacunaciones.php">
+                Limpiar
+            </a>
+        </div>
+    </form>
+</div>
+<?php require __DIR__ . "/partes/resumen_listado.php"; ?>
+<div class="table-responsive contenedor-tabla-panel" tabindex="0" role="region" aria-label="Listado de <?= escaparPanel($datosSeccionPanel['nombre']) ?>">
+    <table class="table tabla-usuarios table-hover align-middle mb-0">
+        <caption class="visually-hidden">
+            <?= escaparPanel($datosSeccionPanel["nombre"]) ?>
+        </caption>
+        <thead>
+            <tr>
+                <th>
+                    Identificador
+                </th>
+                <th>
+                    Mascota
+                </th>
+                <th>
+                    Vacuna
+                </th>
+                <th>
+                    Lote
+                </th>
+                <th>
+                    Veterinario
+                </th>
+                <th>
+                    Fecha
+                </th>
+                <th>
+                    Hora
+                </th>
+                <th>
+                    Sitio corporal
+                </th>
+                <th>
+                    Acciones
+                </th>
+            </tr>
+        </thead>
+        <tbody>
+            <?php if (!$listaRegistros): ?>
                 <tr>
-                    <th>
-                        Identificador
-                    </th>
-                    <th>
-                        Mascota
-                    </th>
-                    <th>
-                        Vacuna
-                    </th>
-                    <th>
-                        Lote
-                    </th>
-                    <th>
-                        Veterinario
-                    </th>
-                    <th>
-                        Fecha
-                    </th>
-                    <th>
-                        Hora
-                    </th>
-                    <th>
-                        Sitio corporal
-                    </th>
-                    <th>
-                        Acciones
-                    </th>
+                    <td colspan="9">
+                        <?php require __DIR__ . "/partes/estado_vacio_panel.php"; ?>
+                    </td>
                 </tr>
-            </thead>
-            <tbody>
-                <?php if (!$listaRegistros): ?>
-                    <tr>
-<td colspan="9">
-                            <?php require __DIR__ . "/partes/estado_vacio_panel.php"; ?>
-                        </td>
-                    </tr>
                 <?php endif; ?>
                 <?php foreach ($listaRegistros as $registro): ?>
-                    <tr>
-                        <td>
-                            <?= escaparPanel($registro["id_vacunacion"]) ?>
-                        </td>
-                        <td>
-                            <?= escaparPanel($registro["mascota"] ?? "Sin especificar") ?>
-                        </td>
-                        <td>
-                            <?= escaparPanel($registro["nombre_vacuna"] ?? "Sin especificar") ?>
-                        </td>
-                        <td>
-                            <?= escaparPanel($registro["numero_lote"] ?? "Sin especificar") ?>
-                        </td>
-                        <td>
-                            <?= escaparPanel($registro["veterinario"] ?? "Sin especificar") ?>
-                        </td>
-                        <td>
-                            <?= escaparPanel($registro["fecha_administracion"] ?? "Sin especificar") ?>
-                        </td>
-                        <td>
-                            <?= escaparPanel($registro["hora_administracion"] ?? "Sin especificar") ?>
-                        </td>
-                        <td>
-                            <?= escaparPanel($registro["sitio_corporal"] ?? "Sin especificar") ?>
-                        </td>
-                        <td>
-                            <div class="d-flex gap-2">
-                                <a class="btn btn-sm boton-borde-sienra" href="vacunaciones.php?editar=<?= (int) $registro["id_vacunacion"] ?>">
-                                    Modificar
-                                </a>
-                                <a class="btn btn-sm btn-outline-danger" href="vacunaciones.php?eliminar=<?= (int) $registro["id_vacunacion"] ?>">
-                                    Eliminar
-                                </a>
-                            </div>
-                        </td>
-                    </tr>
-                <?php endforeach; ?>
-            </tbody>
-        </table>
-    </div>
+                <tr>
+                    <td>
+                        <?= escaparPanel($registro["id_vacunacion"]) ?>
+                    </td>
+                    <td>
+                        <?= escaparPanel($registro["mascota"] ?? "Sin especificar") ?>
+                    </td>
+                    <td>
+                        <?= escaparPanel($registro["nombre_vacuna"] ?? "Sin especificar") ?>
+                    </td>
+                    <td>
+                        <?= escaparPanel($registro["numero_lote"] ?? "Sin especificar") ?>
+                    </td>
+                    <td>
+                        <?= escaparPanel($registro["veterinario"] ?? "Sin especificar") ?>
+                    </td>
+                    <td>
+                        <?= escaparPanel($registro["fecha_administracion"] ?? "Sin especificar") ?>
+                    </td>
+                    <td>
+                        <?= escaparPanel($registro["hora_administracion"] ?? "Sin especificar") ?>
+                    </td>
+                    <td>
+                        <?= escaparPanel($registro["sitio_corporal"] ?? "Sin especificar") ?>
+                    </td>
+                    <td>
+                        <div class="d-flex gap-2">
+                            <a class="btn btn-sm boton-borde-sienra" href="vacunaciones.php?editar=<?= (int) $registro["id_vacunacion"] ?>">
+                                Modificar
+                            </a>
+                            <a class="btn btn-sm btn-outline-danger" href="vacunaciones.php?eliminar=<?= (int) $registro["id_vacunacion"] ?>">
+                                Eliminar
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+            <?php endforeach; ?>
+        </tbody>
+    </table>
+</div>
 </section>
 <?php if ($esNuevo || $hayRegistro): ?>
     <div class="modal show d-block" role="dialog" aria-modal="true" aria-labelledby="titulo-ventana">
@@ -251,99 +265,100 @@ require __DIR__ . "/partes/encabezado_panel.php";
                         </a>
                     </div>
                     <div class="modal-body">
+                        <?php require __DIR__ . "/partes/advertencias_panel.php"; ?>
                         <?php if ($errorPanel !== ""): ?>
-                            <div class="alert alert-danger">
-                                <?= escaparPanel($errorPanel) ?>
+                        <div class="alert alert-danger">
+                            <?= escaparPanel($errorPanel) ?>
+                        </div>
+                    <?php endif; ?>
+                    <input type="hidden" name="token_panel" value="<?= escaparPanel($_SESSION["token_panel"]) ?>">
+                    <input type="hidden" name="id_vacunacion" value="<?= $idSeleccionado ?>">
+                    <input type="hidden" name="accion" value="<?= $esNuevo ? "agregar" : escaparPanel($accion) ?>">
+                    <?php if ($accion === "eliminar"): ?>
+                        <p>
+                            ¿Querés eliminar este registro? La acción no se puede deshacer. Si tiene otros registros relacionados, se bloqueará la eliminación.
+                        </p>
+                    <?php else: ?>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label" for="campo-id-mascota">
+                                    Mascota
+                                </label>
+                                <select id="campo-id-mascota" name="id_mascota" class="form-select" required>
+                                    <option value="">
+                                        Seleccioná una opción
+                                    </option>
+                                    <?php foreach ($listaMascotas as $opcion): ?>
+                                        <option value="<?= escaparPanel($opcion["id_mascota"]) ?>" <?= (string) $datos["id_mascota"] === (string) $opcion["id_mascota"] ? "selected" : "" ?>>
+                                            <?= escaparPanel($opcion["etiqueta"]) ?>
+                                        </option>
+                                    <?php endforeach; ?>
+                                </select>
                             </div>
-                        <?php endif; ?>
-                        <input type="hidden" name="token_panel" value="<?= escaparPanel($_SESSION["token_panel"]) ?>">
-                        <input type="hidden" name="id_vacunacion" value="<?= $idSeleccionado ?>">
-                        <input type="hidden" name="accion" value="<?= $esNuevo ? "agregar" : escaparPanel($accion) ?>">
-                        <?php if ($accion === "eliminar"): ?>
-                            <p>
-                                ¿Querés eliminar este registro? La acción no se puede deshacer. Si tiene otros registros relacionados, se bloqueará la eliminación.
-                            </p>
-                        <?php else: ?>
-                            <div class="row g-3">
-                                <div class="col-md-6">
-                                    <label class="form-label" for="campo-id-mascota">
-                                        Mascota
-                                    </label>
-                                    <select id="campo-id-mascota" name="id_mascota" class="form-select" required>
-                                        <option value="">
-                                            Seleccioná una opción
+                            <div class="col-md-6">
+                                <label class="form-label" for="campo-id-lote-vacuna">
+                                    Lote de vacuna
+                                </label>
+                                <select id="campo-id-lote-vacuna" name="id_lote_vacuna" class="form-select" required>
+                                    <option value="">
+                                        Seleccioná una opción
+                                    </option>
+                                    <?php foreach ($listaLotes as $opcion): ?>
+                                        <option value="<?= escaparPanel($opcion["id_lote_vacuna"]) ?>" <?= (string) $datos["id_lote_vacuna"] === (string) $opcion["id_lote_vacuna"] ? "selected" : "" ?>>
+                                            <?= escaparPanel($opcion["etiqueta"]) ?>
                                         </option>
-                                        <?php foreach ($listaMascotas as $opcion): ?>
-                                            <option value="<?= escaparPanel($opcion["id_mascota"]) ?>" <?= (string) $datos["id_mascota"] === (string) $opcion["id_mascota"] ? "selected" : "" ?>>
-                                                <?= escaparPanel($opcion["etiqueta"]) ?>
-                                            </option>
-                                        <?php endforeach; ?>
-                                    </select>
-                                </div>
-                                <div class="col-md-6">
-                                    <label class="form-label" for="campo-id-lote-vacuna">
-                                        Lote de vacuna
-                                    </label>
-                                    <select id="campo-id-lote-vacuna" name="id_lote_vacuna" class="form-select" required>
-                                        <option value="">
-                                            Seleccioná una opción
-                                        </option>
-                                        <?php foreach ($listaLotes as $opcion): ?>
-                                            <option value="<?= escaparPanel($opcion["id_lote_vacuna"]) ?>" <?= (string) $datos["id_lote_vacuna"] === (string) $opcion["id_lote_vacuna"] ? "selected" : "" ?>>
-                                                <?= escaparPanel($opcion["etiqueta"]) ?>
-                                            </option>
-                                        <?php endforeach; ?>
-                                    </select>
-                                </div>
-                                <div class="col-md-6">
-                                    <label class="form-label" for="campo-cedula-empleado">
-                                        Veterinario responsable
-                                    </label>
-                                    <select id="campo-cedula-empleado" name="cedula_empleado" class="form-select" required>
-                                        <option value="">
-                                            Seleccioná una opción
-                                        </option>
-                                        <?php foreach ($listaEmpleados as $opcion): ?>
-                                            <option value="<?= escaparPanel($opcion["cedula_empleado"]) ?>" <?= (string) $datos["cedula_empleado"] === (string) $opcion["cedula_empleado"] ? "selected" : "" ?>>
-                                                <?= escaparPanel($opcion["etiqueta"]) ?>
-                                            </option>
-                                        <?php endforeach; ?>
-                                    </select>
-                                </div>
-                                <div class="col-md-6">
-                                    <label class="form-label" for="campo-sitio-corporal">
-                                        Sitio corporal
-                                    </label>
-                                    <input id="campo-sitio-corporal" name="sitio_corporal" class="form-control" type="text" maxlength="80" value="<?= escaparPanel($datos["sitio_corporal"]) ?>" required>
-                                </div>
-                                <div class="col-md-6">
-                                    <label class="form-label" for="campo-fecha-administracion">
-                                        Fecha de administración
-                                    </label>
-                                    <input id="campo-fecha-administracion" name="fecha_administracion" class="form-control" type="date"  value="<?= escaparPanel($datos["fecha_administracion"]) ?>" required>
-                                </div>
-                                <div class="col-md-6">
-                                    <label class="form-label" for="campo-hora-administracion">
-                                        Hora de administración
-                                    </label>
-                                    <input id="campo-hora-administracion" name="hora_administracion" class="form-control" type="time"  value="<?= escaparPanel(substr((string) $datos["hora_administracion"], 0, 5)) ?>" required>
-                                </div>
+                                    <?php endforeach; ?>
+                                </select>
                             </div>
-                        <?php endif; ?>
-                    </div>
-                    <div class="modal-footer">
-                        <a class="btn boton-borde-sienra" href="vacunaciones.php">
-                            Cancelar
-                        </a>
-                        <button class="btn <?= $accion === "eliminar" ? "btn-danger" : "boton-sienra" ?>" type="submit">
-                            <?= $accion === "eliminar" ? "Eliminar registro" : "Guardar" ?>
-                        </button>
-                    </div>
-                </form>
-            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="campo-cedula-empleado">
+                                    Veterinario responsable
+                                </label>
+                                <select id="campo-cedula-empleado" name="cedula_empleado" class="form-select" required>
+                                    <option value="">
+                                        Seleccioná una opción
+                                    </option>
+                                    <?php foreach ($listaEmpleados as $opcion): ?>
+                                        <option value="<?= escaparPanel($opcion["cedula_empleado"]) ?>" <?= (string) $datos["cedula_empleado"] === (string) $opcion["cedula_empleado"] ? "selected" : "" ?>>
+                                            <?= escaparPanel($opcion["etiqueta"]) ?>
+                                        </option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="campo-sitio-corporal">
+                                    Sitio corporal
+                                </label>
+                                <input id="campo-sitio-corporal" name="sitio_corporal" class="form-control" type="text" maxlength="80" value="<?= escaparPanel($datos["sitio_corporal"]) ?>" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="campo-fecha-administracion">
+                                    Fecha de administración
+                                </label>
+                                <input id="campo-fecha-administracion" name="fecha_administracion" class="form-control" type="date" max="<?= date('Y-m-d') ?>" value="<?= escaparPanel($datos["fecha_administracion"]) ?>" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="campo-hora-administracion">
+                                    Hora de administración
+                                </label>
+                                <input id="campo-hora-administracion" name="hora_administracion" class="form-control" type="time"  value="<?= escaparPanel(substr((string) $datos["hora_administracion"], 0, 5)) ?>" required>
+                            </div>
+                        </div>
+                    <?php endif; ?>
+                </div>
+                <div class="modal-footer">
+                    <a class="btn boton-borde-sienra" href="vacunaciones.php">
+                        Cancelar
+                    </a>
+                    <button class="btn <?= $accion === "eliminar" ? "btn-danger" : "boton-sienra" ?>" type="submit">
+                        <?= $accion === "eliminar" ? "Eliminar registro" : "Guardar" ?>
+                    </button>
+                </div>
+            </form>
         </div>
     </div>
-    <div class="modal-backdrop show">
-    </div>
-    <?php endif; ?>
+</div>
+<div class="modal-backdrop show">
+</div>
+<?php endif; ?>
 <?php require __DIR__ . "/partes/pie_panel.php"; ?>

@@ -186,12 +186,15 @@ CREATE TABLE vacuna (
 CREATE TABLE lote_vacuna (
     id_lote_vacuna INT NOT NULL AUTO_INCREMENT,
     id_vacuna INT NOT NULL,
+    id_proveedor INT NULL,
     numero_lote VARCHAR(50) NOT NULL,
     fecha_vencimiento DATE NOT NULL,
     PRIMARY KEY (id_lote_vacuna),
     UNIQUE (id_vacuna, numero_lote),
     FOREIGN KEY (id_vacuna)
-        REFERENCES vacuna (id_vacuna)
+        REFERENCES vacuna (id_vacuna),
+    FOREIGN KEY (id_proveedor)
+        REFERENCES proveedor (id_proveedor)
 ) ENGINE = InnoDB;
 
 -- Registra cada aplicación y el empleado que administró la vacuna.
@@ -347,11 +350,11 @@ CREATE TABLE detalle_factura (
 -- ================================================================
 
 -- Esta cuenta permite realizar la primera configuración del sistema.
--- Usuario: administrador | Contraseña inicial: Admin1234
+-- Usuario: administrador | Contraseña inicial: admin1234
 INSERT INTO usuario
     (cedula, nombre, apellido, correo, domicilio, barrio, genero)
 VALUES
-    ('11111111', 'Administrador', 'Sienra', 'administrador@sienra.local', 'A definir', 'A definir', 'no_especifica');
+    ('11111111', 'administrador', 'Sienra', 'administrador@gmail.com', 'A definir', 'A definir', 'no_especifica');
 
 INSERT INTO usuario_telefono
     (cedula_usuario, telefono)
@@ -361,52 +364,14 @@ VALUES
 INSERT INTO login
     (cedula_usuario, nombre_usuario, contrasena_hash)
 VALUES
-    ('11111111', 'administrador', '$2y$10$f/vkkxGP58vKBBAwwN7DkuzthphI37791d6u0LiPDuUbMxP5nRVgy');
+    ('11111111', 'administrador', '$2y$10$isjUYj3DF1l9CV14r5xl2uRTMgqfIc8YDD.QmmIKUp6g3Ha2XUT6i');
 
 INSERT INTO empleado
     (cedula_empleado, cargo, permiso, horario)
 VALUES
     ('11111111', 'Veterinario', 'administrador', 'A definir');
 
--- ================================================================
--- INFORMACIÓN DE PRUEBA DEL MÓDULO DE USUARIOS
--- ================================================================
-
--- Los siguientes datos son inventados y permiten probar el listado y los roles.
--- Las tres cuentas utilizan la contraseña: Prueba1234
-INSERT INTO usuario
-    (cedula, nombre, apellido, correo, domicilio, barrio, genero)
-VALUES
-    ('22222222', 'Cliente', 'Prueba', 'cliente.prueba@sienra.local', 'Dirección de prueba', 'Centro', 'no_especifica'),
-    ('33333333', 'Recepcionista', 'Prueba', 'recepcionista.prueba@sienra.local', 'Dirección de prueba', 'Centro', 'no_especifica'),
-    ('44444444', 'Veterinario', 'Prueba', 'veterinario.prueba@sienra.local', 'Dirección de prueba', 'Centro', 'no_especifica');
-
-INSERT INTO usuario_telefono
-    (cedula_usuario, telefono)
-VALUES
-    ('22222222', '099222222'),
-    ('33333333', '099333333'),
-    ('44444444', '099444444');
-
-INSERT INTO login
-    (cedula_usuario, nombre_usuario, contrasena_hash)
-VALUES
-    ('22222222', 'cliente.prueba', '$2y$10$H6dv.xcPLdc4e0NHRcN1neCTVPU67WlL2pEQ6nlgL/ibRkRcvyjHO'),
-    ('33333333', 'recepcionista.prueba', '$2y$10$WvGTw9mb6jxI/p7Y8v7Z6.GmUD/uE37pEErceFxkZRzX4zTP/SFRy'),
-    ('44444444', 'veterinario.prueba', '$2y$10$0dt/RzSg07OvylTJnGb6IuOt.jxvpI9sR7JFt/wCBBlrEBzfHBS5i');
-
-INSERT INTO cliente
-    (cedula_cliente)
-VALUES
-    ('22222222');
-
-INSERT INTO empleado
-    (cedula_empleado, cargo, permiso, horario)
-VALUES
-    ('33333333', 'Recepcionista', 'recepcionista', 'Turno de mañana'),
-    ('44444444', 'Veterinario', 'veterinario', 'Turno de tarde');
-
-
+-- Los tres clientes y sus datos vinculados se cargan con datos_prueba.sql.
 
 -- ================= AGENDA (duración por servicio) =================
 
@@ -437,3 +402,20 @@ ALTER TABLE cita
     ADD COLUMN hora_llegada TIME NULL,
     ADD COLUMN origen VARCHAR(20) NOT NULL DEFAULT 'Agenda',
     ADD FOREIGN KEY (id_tipo_servicio) REFERENCES tipo_servicio (id_tipo_servicio);
+
+-- ================= TIENDA Y CARRITO =================
+
+-- Imagen y descripción de cada producto (la imagen se guarda en assets/img/productos).
+ALTER TABLE producto
+    ADD COLUMN descripcion VARCHAR(200) NULL,
+    ADD COLUMN imagen VARCHAR(80) NULL;
+
+-- Un carrito guardado por usuario: sus productos y cantidades.
+CREATE TABLE IF NOT EXISTS carrito_item (
+    cedula_usuario VARCHAR(8) NOT NULL,
+    sku_producto VARCHAR(40) NOT NULL,
+    cantidad INT NOT NULL,
+    PRIMARY KEY (cedula_usuario, sku_producto),
+    FOREIGN KEY (cedula_usuario) REFERENCES usuario (cedula) ON DELETE CASCADE,
+    FOREIGN KEY (sku_producto) REFERENCES producto (sku) ON DELETE CASCADE
+) ENGINE = InnoDB;

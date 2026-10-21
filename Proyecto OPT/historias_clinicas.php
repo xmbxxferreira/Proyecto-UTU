@@ -93,7 +93,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && verificarFormularioPanel() && $masc
             $errorPanel = "El antecedente no pertenece a esta mascota.";
         } elseif ($accion === "eliminar_registro" && $idRegistro > 0) {
             if (($_POST["confirmar"] ?? "") !== "si") {
-                $errorPanel = "Marcá la confirmación para quitar este antecedente.";
+                $errorPanel = "Confirmá la eliminación desde la ventana correspondiente.";
             } elseif (eliminarRegistroPanel($tabla, $clave, $idRegistro)) {
                 terminarPanel("historias_clinicas.php?editar=" . $idMascota, "El antecedente se eliminó correctamente.");
             }
@@ -201,7 +201,9 @@ require __DIR__ . "/partes/encabezado_panel.php";
     <?php $cantidadRegistros = count($listaHistorias); ?>
     <?php require __DIR__ . "/partes/encabezado_listado.php"; ?>
     <div class="bloque-filtros-panel">
-        <h3 class="titulo-filtros-panel">Buscar y filtrar</h3>
+        <h3 class="titulo-filtros-panel">
+            Buscar y filtrar
+        </h3>
         <form id="formulario-buscar-historia" class="row g-3 align-items-end" method="get" action="historias_clinicas.php">
             <div class="col-md-8">
                 <label for="campo-busqueda-historia" class="form-label">
@@ -224,7 +226,9 @@ require __DIR__ . "/partes/encabezado_panel.php";
     <?php require __DIR__ . "/partes/resumen_listado.php"; ?>
     <div class="table-responsive contenedor-tabla-panel" tabindex="0" role="region" aria-label="Listado de <?= escaparPanel($datosSeccionPanel['nombre']) ?>">
         <table class="table tabla-usuarios table-hover align-middle mb-0">
-            <caption class="visually-hidden"><?= escaparPanel($datosSeccionPanel["nombre"]) ?></caption>
+            <caption class="visually-hidden">
+                <?= escaparPanel($datosSeccionPanel["nombre"]) ?>
+            </caption>
             <thead>
                 <tr>
                     <th>
@@ -247,11 +251,11 @@ require __DIR__ . "/partes/encabezado_panel.php";
             <tbody>
                 <?php if (!$listaHistorias): ?>
                     <tr>
-<td colspan="5">
+                        <td colspan="5">
                             <?php require __DIR__ . "/partes/estado_vacio_panel.php"; ?>
                         </td>
                     </tr>
-                <?php endif; ?>
+                    <?php endif; ?>
                 <?php foreach ($listaHistorias as $fila): ?>
                     <tr>
                         <td>
@@ -289,189 +293,187 @@ require __DIR__ . "/partes/encabezado_panel.php";
                     </a>
                 </div>
                 <div class="modal-body">
+                    <?php require __DIR__ . "/partes/advertencias_panel.php"; ?>
                     <?php if ($errorPanel !== ""): ?>
-                        <div class="alert alert-danger">
-                            <?= escaparPanel($errorPanel) ?>
-                        </div>
+                    <div class="alert alert-danger">
+                        <?= escaparPanel($errorPanel) ?>
+                    </div>
                     <?php endif; ?>
                     <?php if ($mensajePanel !== ""): ?>
-                        <div class="alert alert-success">
-                            <?= escaparPanel($mensajePanel) ?>
-                        </div>
-                    <?php endif; ?>
-                    <h3 class="h5 titulo-bloque-clinico">
-                        Datos del paciente
-                    </h3>
-                    <dl class="row datos-paciente-panel">
-                        <?php foreach (["id_mascota" => "Identificador", "cliente" => "Responsable", "cedula_cliente" => "Cédula", "id_microchip" => "Microchip", "tipo" => "Tipo", "raza" => "Raza", "color" => "Color", "sexo" => "Sexo", "peso" => "Peso (kg)", "fecha_nacimiento" => "Nacimiento"] as $campo => $etiqueta): ?>
-                            <dt class="col-sm-3">
-                                <?= $etiqueta ?>
-                            </dt>
-                            <dd class="col-sm-9">
-                                <?= escaparPanel($mascota[$campo] ?? "Sin registrar") ?>
-                            </dd>
-                        <?php endforeach; ?>
-                    </dl>
-                    <a class="btn btn-sm boton-borde-sienra mb-3" href="mascotas.php?editar=<?= $idMascota ?>">
-                        Modificar datos del paciente
-                    </a>
-                    <form id="formulario-castracion" action="historias_clinicas.php?editar=<?= $idMascota ?>" method="post" class="border rounded p-3 mb-4">
-                        <input type="hidden" name="token_panel" value="<?= escaparPanel($_SESSION['token_panel']) ?>">
-                        <input type="hidden" name="id_mascota" value="<?= $idMascota ?>">
-                        <input type="hidden" name="accion" value="guardar_historia">
-                        <label class="form-label" for="selector-castracion">
-                            ¿Está castrada?
-                        </label>
-                        <?php $valorCastracion = $_SERVER['REQUEST_METHOD'] === 'POST' && $errorPanel !== '' && ($_POST['accion'] ?? '') === 'guardar_historia' ? ($_POST['tiene_castrado'] ?? '0') : ($historia['tiene_castrado'] ?? '0'); ?>
-                        <select id="selector-castracion" class="form-select mb-3" name="tiene_castrado">
-                            <option value="0">
-                                No
-                            </option>
-                            <option value="1" <?= (string) $valorCastracion === '1' ? 'selected' : '' ?>>
-                                Sí
-                            </option>
-                        </select>
-                        <button class="btn boton-sienra" type="submit">
-                            <?= $historia ? "Guardar" : "Crear historia clínica" ?>
-                        </button>
-                    </form>
-                    <!-- Los formularios de antecedentes comparten la misma estructura. -->
-                    <?php foreach ($secciones as $categoriaSeccion => $seccion): ?>
-                        <details class="bloque-historia-panel" <?= ($_POST['categoria'] ?? '') === $categoriaSeccion ? 'open' : '' ?>>
-                            <summary>
-                                <?= $seccion["titulo"] ?>
-                                <span class="cantidad-listado-panel"><?= count($datosSecciones[$categoriaSeccion]) ?> registros</span>
-                            </summary>
-                            <?php $registros = $datosSecciones[$categoriaSeccion]; $registros[] = [$seccion['clave'] => 0, $seccion['campo'] => '', 'observacion' => '', 'fecha_cirugia' => '']; ?>
+                    <div class="alert alert-success">
+                        <?= escaparPanel($mensajePanel) ?>
+                    </div>
+                <?php endif; ?>
+                <h3 class="h5 titulo-bloque-clinico">
+                    Datos del paciente
+                </h3>
+                <dl class="row datos-paciente-panel">
+                    <?php foreach (["id_mascota" => "Identificador", "cliente" => "Responsable", "cedula_cliente" => "Cédula", "id_microchip" => "Microchip", "tipo" => "Tipo", "raza" => "Raza", "color" => "Color", "sexo" => "Sexo", "peso" => "Peso (kg)", "fecha_nacimiento" => "Nacimiento"] as $campo => $etiqueta): ?>
+                        <dt class="col-sm-3">
+                            <?= $etiqueta ?>
+                        </dt>
+                        <dd class="col-sm-9">
+                            <?= escaparPanel($mascota[$campo] ?? "Sin registrar") ?>
+                        </dd>
+                    <?php endforeach; ?>
+                </dl>
+                <a class="btn btn-sm boton-borde-sienra mb-3" href="mascotas.php?editar=<?= $idMascota ?>">
+                    Modificar datos del paciente
+                </a>
+                <form id="formulario-castracion" action="historias_clinicas.php?editar=<?= $idMascota ?>" method="post" class="border rounded p-3 mb-4">
+                    <input type="hidden" name="token_panel" value="<?= escaparPanel($_SESSION['token_panel']) ?>">
+                    <input type="hidden" name="id_mascota" value="<?= $idMascota ?>">
+                    <input type="hidden" name="accion" value="guardar_historia">
+                    <label class="form-label" for="selector-castracion">
+                        ¿Está castrada?
+                    </label>
+                    <?php $valorCastracion = $_SERVER['REQUEST_METHOD'] === 'POST' && $errorPanel !== '' && ($_POST['accion'] ?? '') === 'guardar_historia' ? ($_POST['tiene_castrado'] ?? '0') : ($historia['tiene_castrado'] ?? '0'); ?>
+                    <select id="selector-castracion" class="form-select mb-3" name="tiene_castrado">
+                        <option value="0">
+                            No
+                        </option>
+                        <option value="1" <?= (string) $valorCastracion === '1' ? 'selected' : '' ?>>
+                            Sí
+                        </option>
+                    </select>
+                    <button class="btn boton-sienra" type="submit">
+                        <?= $historia ? "Guardar" : "Crear historia clínica" ?>
+                    </button>
+                </form>
+                <!-- Los formularios de antecedentes comparten la misma estructura. -->
+                <?php foreach ($secciones as $categoriaSeccion => $seccion): ?>
+                    <details class="bloque-historia-panel" <?= ($_POST['categoria'] ?? '') === $categoriaSeccion ? 'open' : '' ?>>
+                        <summary>
+                            <?= $seccion["titulo"] ?>
+                            <span class="cantidad-listado-panel">
+                                <?= count($datosSecciones[$categoriaSeccion]) ?>
+                                registros
+                            </span>
+                        </summary>
+                        <?php $registros = $datosSecciones[$categoriaSeccion]; $registros[] = [$seccion['clave'] => 0, $seccion['campo'] => '', 'observacion' => '', 'fecha_cirugia' => '']; ?>
                     <?php foreach ($registros as $registro): ?>
                         <?php $esNuevo = (int) $registro[$seccion['clave']] === 0; $identificador = $categoriaSeccion . '-' . $registro[$seccion['clave']]; ?>
                         <?php if ($_SERVER['REQUEST_METHOD'] === 'POST' && $errorPanel !== '' && ($_POST['categoria'] ?? '') === $categoriaSeccion && (int) ($_POST['id_registro'] ?? 0) === (int) $registro[$seccion['clave']]): $registro[$seccion['campo']] = $_POST['descripcion'] ?? ''; $registro['observacion'] = $_POST['observacion'] ?? ''; $registro['fecha_cirugia'] = $_POST['fecha_cirugia'] ?? ''; endif; ?>
-                            <form id="formulario-<?= $identificador ?>" class="border-top pt-3 mb-3" action="historias_clinicas.php?editar=<?= $idMascota ?>" method="post">
-                                <input type="hidden" name="token_panel" value="<?= escaparPanel($_SESSION['token_panel']) ?>">
-                                <input type="hidden" name="id_mascota" value="<?= $idMascota ?>">
-                                <input type="hidden" name="categoria" value="<?= $categoriaSeccion ?>">
-                                <input type="hidden" name="id_registro" value="<?= (int) $registro[$seccion['clave']] ?>">
-                                <div class="row g-3">
-                                    <div class="col-md-6">
-                                        <label class="form-label" for="campo-descripcion-<?= $identificador ?>">
-                                            <?= $esNuevo ? 'Nuevo registro' : 'Descripción' ?>
-                                        </label>
-                                        <input id="campo-descripcion-<?= $identificador ?>" class="form-control" name="descripcion" maxlength="100" value="<?= escaparPanel($registro[$seccion['campo']]) ?>" required>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <label class="form-label" for="campo-observacion-<?= $identificador ?>">
-                                            Observación
-                                        </label>
-                                        <input id="campo-observacion-<?= $identificador ?>" class="form-control" name="observacion" maxlength="255" value="<?= escaparPanel($registro['observacion'] ?? '') ?>">
-                                    </div>
-                                    <?php if ($categoriaSeccion === 'cirugia'): ?>
-                                        <div class="col-md-6">
-                                            <label class="form-label" for="campo-fecha-<?= $identificador ?>">
-                                                Fecha (opcional)
-                                            </label>
-                                            <input id="campo-fecha-<?= $identificador ?>" class="form-control" name="fecha_cirugia" type="date" value="<?= escaparPanel($registro['fecha_cirugia'] ?? '') ?>">
-                                        </div>
-                                    <?php endif; ?>
-                                </div>
-                                <div class="d-flex flex-wrap gap-2 align-items-center mt-3">
-                                    <button class="btn btn-sm boton-sienra" name="accion" value="guardar_registro" type="submit">
-                                        <?= $esNuevo ? 'Agregar' : 'Guardar cambios' ?>
-                                    </button>
-                                    <?php if (!$esNuevo): ?>
-                                        <label class="form-check mb-0">
-                                            <input class="form-check-input" type="checkbox" name="confirmar" value="si">
-                                            Confirmar baja
-                                        </label>
-                                        <button class="btn btn-sm btn-outline-danger" name="accion" value="eliminar_registro" type="submit" formnovalidate>
-                                            Eliminar
-                                        </button>
-                                    <?php endif; ?>
-                                </div>
-                            </form>
-                        <?php endforeach; ?>
-                    </details>
-                <?php endforeach; ?>
-                <h3 class="h5 titulo-bloque-clinico mt-4">
-                    Historial de vacunación
-                </h3>
-                <?php if (!$vacunaciones): ?>
-                    <p>
-                        No hay vacunaciones registradas.
-                    </p>
-                <?php endif; ?>
-                <?php foreach ($vacunaciones as $aplicacion): ?>
-                    <div class="border rounded p-3 mb-2">
-                        <strong>
-                            <?= escaparPanel($aplicacion['nombre_vacuna']) ?>
-                        </strong>
-                        <p class="mb-1">
-                            <?= escaparPanel($aplicacion['fecha_administracion'] . ' ' . $aplicacion['hora_administracion'] . ' · ' . $aplicacion['veterinario']) ?>
-                        </p>
-                        <p class="mb-2">
-                            <?= escaparPanel('Lote: ' . $aplicacion['numero_lote'] . ' · Vencimiento: ' . $aplicacion['fecha_vencimiento'] . ' · Sitio: ' . $aplicacion['sitio_corporal']) ?>
-                        </p>
-                        <a class="btn btn-sm boton-borde-sienra" href="vacunaciones.php?editar=<?= (int) $aplicacion['id_vacunacion'] ?>">
-                            Modificar vacunación
-                        </a>
-                    </div>
-                <?php endforeach; ?>
-                <a class="btn btn-sm boton-sienra mb-4" href="vacunaciones.php?nuevo=1">
-                    Registrar vacunación
-                </a>
-                <h3 class="h5 titulo-bloque-clinico">
-                    Servicios realizados
-                </h3>
-                <?php if (!$servicios): ?>
-                    <p>
-                        No hay servicios registrados.
-                    </p>
-                <?php endif; ?>
-                <?php foreach ($servicios as $servicio): ?>
-                    <div class="border rounded p-3 mb-2">
-                        <strong>
-                            <?= escaparPanel($servicio['fecha_realizacion'] . ' · ' . $servicio['veterinario']) ?>
-                        </strong>
-                        <p>
-                            <?= escaparPanel($servicio['atenciones'] ?? 'Sin atenciones registradas') ?>
-                        </p>
-                        <p>
-                            <?= escaparPanel($servicio['observacion'] ?? 'Sin observaciones') ?>
-                        </p>
-                        <a class="btn btn-sm boton-borde-sienra" href="servicios.php?editar=<?= (int) $servicio['id_servicio'] ?>">
-                            Ver y modificar servicio
-                        </a>
-                    </div>
-                    <?php endforeach; ?>
-            <?php if ($historia): ?>
-                    <details class="border rounded p-3 mt-4">
-                        <summary>
-                            Eliminar historia clínica
-                        </summary>
-                        <p>
-                            Solo se puede eliminar si no tiene antecedentes, vacunaciones ni servicios registrados. La mascota se conserva.
-                        </p>
-                        <form action="historias_clinicas.php?editar=<?= $idMascota ?>" method="post">
+                        <form id="formulario-<?= $identificador ?>" class="border-top pt-3 mb-3" action="historias_clinicas.php?editar=<?= $idMascota ?>" method="post">
                             <input type="hidden" name="token_panel" value="<?= escaparPanel($_SESSION['token_panel']) ?>">
                             <input type="hidden" name="id_mascota" value="<?= $idMascota ?>">
-                            <input type="hidden" name="accion" value="eliminar_historia">
-                            <label class="form-check">
-                                <input class="form-check-input" type="checkbox" name="confirmar" value="si" required>
-                                Confirmo esta eliminación.
-                            </label>
-                            <button class="btn btn-danger mt-2" type="submit">
-                                Eliminar historia
-                            </button>
+                            <input type="hidden" name="categoria" value="<?= $categoriaSeccion ?>">
+                            <input type="hidden" name="id_registro" value="<?= (int) $registro[$seccion['clave']] ?>">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label" for="campo-descripcion-<?= $identificador ?>">
+                                        <?= $esNuevo ? 'Nuevo registro' : 'Descripción' ?>
+                                    </label>
+                                    <input id="campo-descripcion-<?= $identificador ?>" class="form-control" name="descripcion" maxlength="100" value="<?= escaparPanel($registro[$seccion['campo']]) ?>" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label" for="campo-observacion-<?= $identificador ?>">
+                                        Observación
+                                    </label>
+                                    <input id="campo-observacion-<?= $identificador ?>" class="form-control" name="observacion" maxlength="255" value="<?= escaparPanel($registro['observacion'] ?? '') ?>">
+                                </div>
+                                <?php if ($categoriaSeccion === 'cirugia'): ?>
+                                    <div class="col-md-6">
+                                        <label class="form-label" for="campo-fecha-<?= $identificador ?>">
+                                            Fecha (opcional)
+                                        </label>
+                                        <input id="campo-fecha-<?= $identificador ?>" class="form-control" name="fecha_cirugia" type="date" max="<?= date('Y-m-d') ?>" value="<?= escaparPanel($registro['fecha_cirugia'] ?? '') ?>">
+                                    </div>
+                                <?php endif; ?>
+                            </div>
+                            <div class="d-flex flex-wrap gap-2 align-items-center mt-3">
+                                <button class="btn btn-sm boton-sienra" name="accion" value="guardar_registro" type="submit">
+                                    <?= $esNuevo ? 'Agregar' : 'Guardar cambios' ?>
+                                </button>
+                                <?php if (!$esNuevo): ?>
+                                    <!-- La baja se confirma en una ventana independiente. -->
+                                    <button class="btn btn-sm btn-outline-danger" name="accion" value="eliminar_registro" type="submit" formnovalidate>
+                                        Eliminar
+                                    </button>
+                                <?php endif; ?>
+                            </div>
                         </form>
-                    </details>
+                    <?php endforeach; ?>
+                </details>
+            <?php endforeach; ?>
+            <h3 class="h5 titulo-bloque-clinico mt-4">
+                Historial de vacunación
+            </h3>
+            <?php if (!$vacunaciones): ?>
+                <p>
+                    No hay vacunaciones registradas.
+                </p>
                 <?php endif; ?>
-            </div>
-            <div class="modal-footer">
-                <a class="btn boton-borde-sienra" href="historias_clinicas.php">
-                    Cerrar historia
-                </a>
-            </div>
+                <?php foreach ($vacunaciones as $aplicacion): ?>
+                <div class="border rounded p-3 mb-2">
+                    <strong>
+                        <?= escaparPanel($aplicacion['nombre_vacuna']) ?>
+                    </strong>
+                    <p class="mb-1">
+                        <?= escaparPanel($aplicacion['fecha_administracion'] . ' ' . $aplicacion['hora_administracion'] . ' · ' . $aplicacion['veterinario']) ?>
+                    </p>
+                    <p class="mb-2">
+                        <?= escaparPanel('Lote: ' . $aplicacion['numero_lote'] . ' · Vencimiento: ' . $aplicacion['fecha_vencimiento'] . ' · Sitio: ' . $aplicacion['sitio_corporal']) ?>
+                    </p>
+                    <a class="btn btn-sm boton-borde-sienra" href="vacunaciones.php?editar=<?= (int) $aplicacion['id_vacunacion'] ?>">
+                        Modificar vacunación
+                    </a>
+                </div>
+            <?php endforeach; ?>
+            <a class="btn btn-sm boton-sienra mb-4" href="vacunaciones.php?nuevo=1">
+                Registrar vacunación
+            </a>
+            <h3 class="h5 titulo-bloque-clinico">
+                Servicios realizados
+            </h3>
+            <?php if (!$servicios): ?>
+                <p>
+                    No hay servicios registrados.
+                </p>
+                <?php endif; ?>
+                <?php foreach ($servicios as $servicio): ?>
+                <div class="border rounded p-3 mb-2">
+                    <strong>
+                        <?= escaparPanel($servicio['fecha_realizacion'] . ' · ' . $servicio['veterinario']) ?>
+                    </strong>
+                    <p>
+                        <?= escaparPanel($servicio['atenciones'] ?? 'Sin atenciones registradas') ?>
+                    </p>
+                    <p>
+                        <?= escaparPanel($servicio['observacion'] ?? 'Sin observaciones') ?>
+                    </p>
+                    <a class="btn btn-sm boton-borde-sienra" href="servicios.php?editar=<?= (int) $servicio['id_servicio'] ?>">
+                        Ver y modificar servicio
+                    </a>
+                </div>
+                <?php endforeach; ?>
+            <?php if ($historia): ?>
+                <details class="border rounded p-3 mt-4">
+                    <summary>
+                        Eliminar historia clínica
+                    </summary>
+                    <p>
+                        Solo se puede eliminar si no tiene antecedentes, vacunaciones ni servicios registrados. La mascota se conserva.
+                    </p>
+                    <form action="historias_clinicas.php?editar=<?= $idMascota ?>" method="post">
+                        <input type="hidden" name="token_panel" value="<?= escaparPanel($_SESSION['token_panel']) ?>">
+                        <input type="hidden" name="id_mascota" value="<?= $idMascota ?>">
+                        <input type="hidden" name="accion" value="eliminar_historia">
+                        <!-- La baja se confirma en una ventana independiente. -->
+                        <button class="btn btn-danger mt-2" type="submit">
+                            Eliminar historia
+                        </button>
+                    </form>
+                </details>
+            <?php endif; ?>
+        </div>
+        <div class="modal-footer">
+            <a class="btn boton-borde-sienra" href="historias_clinicas.php">
+                Cerrar historia
+            </a>
         </div>
     </div>
+</div>
 </div>
 <div class="modal-backdrop show">
 </div>
