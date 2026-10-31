@@ -1,0 +1,12 @@
+<?php if (!defined("ACCESO_APLICACION")) exit; require __DIR__ . "/partes/encabezado_panel.php"; ?>
+<section class="tarjeta-interna mb-4"><h2>Atenciones de hoy</h2><p>La fila se ordena por llegada. Una cita sin llegada registrada todavía no integra la espera.</p>
+<!-- Solo este bloque se reemplaza: registrar una llegada nueva no pierde sus campos. -->
+<p id="estado-actualizacion-llegadas" class="small text-muted" role="status">La lista se actualiza automáticamente cada 5 segundos.</p>
+<div id="lista-llegadas"><?php require __DIR__ . "/partes/tabla_llegadas.php"; ?></div></section>
+<?php if (puedePanel('crear')): ?><section class="tarjeta-interna"><h2>Cliente sin turno</h2><form method="post" class="row g-3"><input type="hidden" name="token_panel" value="<?= escaparPanel($_SESSION['token_panel']) ?>"><input type="hidden" name="accion" value="crear_llegada">
+<div class="col-md-6"><label for="mascota" class="form-label">Cliente y mascota</label><select id="mascota" name="mascota" class="form-select" required><option value="">Seleccionar</option><?php foreach ($mascotas as $mascota): ?><option value="<?= (int)$mascota['id_mascota'] ?>"><?= escaparPanel($mascota['cliente'].' · '.$mascota['nombre']) ?></option><?php endforeach; ?></select></div>
+<div class="col-md-6"><label for="tipo" class="form-label">Servicio</label><select id="tipo" name="tipo" class="form-select"><?php foreach (['consulta'=>'Consulta','cirugia'=>'Cirugía','guarderia'=>'Guardería','acicalamiento'=>'Acicalamiento'] as $tipo=>$nombre): ?><option value="<?= $tipo ?>"><?= $nombre ?></option><?php endforeach; ?></select></div>
+<div class="col-md-6"><label for="profesional" class="form-label">Profesional</label><select id="profesional" name="profesional" class="form-select" required><option value="">Seleccionar</option><?php foreach ($profesionales as $profesional): ?><option value="<?= escaparPanel($profesional['cedula_empleado']) ?>"><?= escaparPanel($profesional['nombre'].' · '.$profesional['cargo']) ?></option><?php endforeach; ?></select></div>
+<div class="col-md-6"><label for="motivo" class="form-label">Motivo</label><input id="motivo" name="motivo" class="form-control" maxlength="200" required></div><div class="col-12"><button class="btn boton-sienra">Agregar a la espera</button></div></form></section><?php endif; ?>
+<script src="assets/js/llegadas.js" defer></script>
+<?php require __DIR__ . "/partes/pie_panel.php"; ?>

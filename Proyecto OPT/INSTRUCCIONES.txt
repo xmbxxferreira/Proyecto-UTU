@@ -1,0 +1,16 @@
+PROYECTO OPT - XAMPP
+
+1. Copiar la carpeta Proyecto OPT a C:\xampp\htdocs.
+2. Encender Apache y MySQL en XAMPP.
+3. En http://localhost/phpmyadmin, importar
+   base_datos/instalacion_completa.sql en una base nueva y vacia.
+   El archivo crea la base veterinaria_sienra y carga todos los datos.
+4. Abrir http://localhost/Proyecto%20OPT/index.php.
+
+La conexion esta preparada para MySQL local: root sin clave, puerto 3306.
+Si ese equipo usa otra clave o puerto, cambiarlos en config/local.php.
+Se necesita PHP 8.2 o superior con mysqli, gd, mbstring, fileinfo, openssl y zip.
+
+Administrador: administrador / admin1234
+Cliente: cliente1 / cliente123
+Completar tambien el CAPTCHA.
