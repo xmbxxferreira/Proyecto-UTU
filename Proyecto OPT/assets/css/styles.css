@@ -1,5 +1,9 @@
 /* Colores y medidas principales reutilizados en toda la página. */
 :root {
+    /* Inicio y páginas internas usan la misma medida de cabecera. */
+    --altura-cabecera: 4.25rem;
+    /* Las variables permiten cambiar la identidad de color en un solo lugar.
+       Las reglas usan var(...) para no repetir y descoordinar esos valores. */
     --violeta-sienra: #74287d;
     --violeta-oscuro-sienra: #4f1858;
     --lavanda-sienra: #eee9f7;
@@ -62,20 +66,26 @@ h2 {
 }
 
 .logo-marca {
-    width: 3.4rem;
-    height: 3.4rem;
+    position: relative;
+    width: 2.6rem;
+    height: 2.6rem;
+    flex-shrink: 0;
     overflow: hidden;
-    background: var(--blanco-sienra);
-    border: 2px solid var(--lavanda-sienra);
     border-radius: 50%;
 }
 
+/* El archivo original mide 336 x 246 y contiene un banner junto al círculo.
+   Este encuadre muestra el círculo completo de 236 x 236, sin cortar el nombre.
+   Se conserva el archivo y el diseño original; no se dibuja un logo diferente. */
+
 .logo-marca img {
-    width: 4.65rem;
-    height: 3.4rem;
+    position: absolute;
+    width: 142.37%;
+    height: 104.24%;
+    left: -14.41%;
+    top: -1.69%;
     max-width: none;
-    object-fit: cover;
-    object-position: left center;
+    object-fit: fill;
 }
 
 .texto-marca {
@@ -329,6 +339,7 @@ h2 {
 }
 
 .tarjeta-servicio {
+    /* La transición está en el estado normal, para animar tanto la entrada como la salida del mouse. */
     border: 2px solid rgba(116, 40, 125, 0.18);
     transition: 0.6s;
 }
@@ -544,7 +555,7 @@ h2 {
 .encabezado-contenido-panel h1 {
     margin-bottom: 1rem;
     color: var(--texto-sienra);
-    font-size: 3rem;
+    font-size: clamp(1.8rem, 6vw, 3rem);
     font-weight: 700;
 }
 
@@ -687,7 +698,7 @@ h2 {
     right: 0;
     left: 0;
     z-index: 1100;
-    min-height: 5.75rem;
+    min-height: var(--altura-cabecera);
 }
 
 .contenedor-encabezado-panel {
@@ -695,8 +706,8 @@ h2 {
     gap: 2rem;
     align-items: center;
     justify-content: space-between;
-    min-height: 5.75rem;
-    padding: 0.75rem 1.75rem;
+    min-height: calc(var(--altura-cabecera) - 1px);
+    padding: 0.4rem 1.25rem;
 }
 
 .contenedor-encabezado-panel .marca-sienra {
@@ -716,7 +727,7 @@ h2 {
 
 .barra-lateral-panel {
     position: fixed;
-    top: 5.75rem;
+    top: var(--altura-cabecera);
     bottom: 0;
     left: 0;
     z-index: 1000;
@@ -793,7 +804,7 @@ h2 {
 .contenido-panel {
     min-width: 0;
     margin-left: 16.25rem;
-    padding: 7.5rem 2rem 3rem;
+    padding: calc(var(--altura-cabecera) + 1.75rem) 2rem 3rem;
 }
 
 .encabezado-contenido-panel {
@@ -914,6 +925,82 @@ h2 {
 }
 
 /* Tarjetas de inicio: cada una contiene las funciones de una misma área. */
+.resumen-inicio-panel,
+.orientacion-panel {
+    max-width: 78rem;
+    margin-bottom: 1.75rem;
+}
+
+.tarjeta-resumen-panel {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 1.3rem;
+    color: var(--texto-sienra);
+    text-decoration: none;
+    background: var(--blanco-sienra);
+    border: 1px solid var(--borde-sienra);
+    border-left: 4px solid var(--violeta-sienra);
+    border-radius: 0.85rem;
+}
+
+.tarjeta-resumen-panel:hover {
+    color: var(--violeta-oscuro-sienra);
+    border-color: var(--violeta-sienra);
+}
+
+.nombre-resumen-panel {
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.numero-resumen-panel {
+    margin: 0.2rem 0;
+    color: var(--violeta-sienra);
+    font-size: 2.6rem;
+    line-height: 1.2;
+}
+
+.detalle-resumen-panel {
+    margin-bottom: 0.75rem;
+    color: var(--texto-suave-sienra);
+    font-size: 0.85rem;
+}
+
+.enlace-resumen-panel {
+    margin-top: auto;
+    color: var(--violeta-sienra);
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.orientacion-panel {
+    padding: 1rem 1.2rem;
+    background: var(--lavanda-sienra);
+    border-radius: 0.8rem;
+}
+
+.orientacion-panel > span {
+    display: block;
+    margin-top: 0.35rem;
+    color: var(--texto-suave-sienra);
+    font-size: 0.88rem;
+}
+
+.inicio-areas-panel .contador-area-panel {
+    min-width: 4.5rem;
+    text-align: center;
+}
+
+.inicio-areas-panel .contador-area-panel strong {
+    font-size: 1.5rem;
+    line-height: 1.2;
+}
+
+.inicio-areas-panel .contador-area-panel small {
+    font-size: 0.72rem;
+}
+
 .inicio-areas-panel {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1086,26 +1173,6 @@ h2 {
     min-width: 10rem;
 }
 
-.pagina-panel :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
-    outline: 3px solid var(--violeta-sienra);
-    outline-offset: 3px;
-}
-
-.saltar-contenido-panel {
-    position: fixed;
-    top: -5rem;
-    left: 1rem;
-    z-index: 1300;
-    padding: 0.6rem 1rem;
-    color: var(--blanco-sienra);
-    background: var(--violeta-oscuro-sienra);
-    border-radius: 0.5rem;
-}
-
-.saltar-contenido-panel:focus {
-    top: 0.75rem;
-}
-
 @media (min-width: 1600px) {
     .inicio-areas-panel {
         grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1216,7 +1283,13 @@ h2 {
 }
 
 /* Las ventanas del panel se abren desde PHP y se cierran con un enlace. */
+.tiene-confirmacion-eliminar .modal:not(.confirmacion-eliminar-panel),
+.tiene-confirmacion-eliminar .modal-backdrop:not(.fondo-confirmacion-panel) {
+    display: none !important;
+}
+
 .pagina-panel .modal {
+    /* La ventana debe quedar por encima del encabezado fijo; por eso usa una capa z-index mayor. */
     z-index: 1200;
 }
 
@@ -1227,6 +1300,21 @@ h2 {
 .pagina-panel .modal-content {
     border: 1px solid var(--borde-sienra);
     border-radius: 1rem;
+    max-height: calc(100dvh - 3.5rem);
+}
+
+/* Los botones quedan visibles mientras se desplaza un formulario largo. */
+.pagina-panel .modal-content > form,
+.pagina-panel .modal-content > form > fieldset {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    max-height: calc(100dvh - 3.5rem);
+}
+
+.pagina-panel .modal-header,
+.pagina-panel .modal-footer {
+    flex-shrink: 0;
 }
 
 .pagina-panel .modal-header {
@@ -1238,8 +1326,29 @@ h2 {
 }
 
 .pagina-panel .modal .modal-body {
-    max-height: 72vh;
+    min-height: 0;
     overflow-y: auto;
+}
+
+.pagina-panel .modal .d-flex > .form-select {
+    flex: 1 1 14rem;
+    width: auto;
+    min-width: 0;
+}
+
+.pagina-panel .modal:focus {
+    outline: none;
+}
+
+.pagina-panel summary {
+    cursor: pointer;
+}
+
+.pagina-panel a:focus-visible,
+.pagina-panel button:focus-visible,
+.pagina-panel summary:focus-visible {
+    outline: 3px solid var(--violeta-sienra);
+    outline-offset: 3px;
 }
 
 .pagina-panel .modal-footer {
@@ -1362,6 +1471,7 @@ h2 {
 
 /* Ajustes para celulares. */
 @media (max-width: 767.98px) {
+    /* En pantallas angostas se reorganizan encabezado y menú para no tapar el contenido. */
     .encabezado-panel {
         position: static;
     }
@@ -1569,3 +1679,195 @@ h2 {
         flex-direction: column;
     }
 }
+/* Las sugerencias se ubican respecto de su propio buscador y no del documento completo. */
+.buscador-panel { position: relative; }
+.sugerencias-panel { position:absolute; inset:100% 0 auto; z-index:1080; max-height:260px; overflow:auto; background:#fff; color:#45404a; border:1px solid #d3cbd9; border-radius:.6rem; box-shadow:0 8px 20px #0002; }
+.sugerencias-panel button { display:block; width:100%; text-align:left; padding:.7rem 1rem; background:#fff; color:#45404a; border:0; }
+.sugerencias-panel button:hover,.sugerencias-panel button:focus { background:#eee7f4; }
+.sugerencias-panel p { padding:.7rem 1rem; margin:0; }
+.selector-tipo-cuenta .btn { min-width:110px; }
+.form-control:disabled,.form-select:disabled { background:#e9e9ed; color:#777; }
+.pagina-panel summary.texto-historia { color:#666; }
+#contrasena-generada { overflow-wrap:anywhere; user-select:all; }
+/* Inicio del panel y reserva por bloques. */
+.resumen-contadores {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem;}
+.resumen-contadores a {display:flex;flex-direction:column;gap:.4rem;background:#f5f2f7;border:1px solid #e6e0ea;border-radius:.8rem;padding:1rem;text-decoration:none;color:#56505c;}
+.resumen-contadores strong {font-size:1.8rem;color:#423a49;}
+.fecha-resumen {display:block;font-size:.95rem;color:#777;margin-top:.4rem;}
+.opciones-inicio {position:relative;z-index:10;}
+.opciones-inicio nav {position:absolute;right:0;min-width:220px;background:white;border:1px solid #ded8e4;box-shadow:0 8px 22px #0002;border-radius:.8rem;padding:.5rem;}
+.opciones-inicio nav a {display:block;color:#514858;text-decoration:none;padding:.65rem;border-radius:.4rem;}
+.opciones-inicio nav a:hover {background:#eee7f4;}
+.agenda-hoy-tabla {max-height:480px;overflow:auto;}
+.agenda-hoy-tabla thead {position:sticky;top:0;background:white;z-index:1;}
+.hora-sin-cita {color:#8a858e;font-size:.88rem;}
+.bloques-horarios {display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:.75rem;max-height:490px;overflow:auto;padding:.25rem;}
+.bloque-horario {display:flex;flex-direction:column;align-items:center;gap:.25rem;border:1px solid #baa8c7;border-radius:.7rem;padding:.9rem .5rem;background:#fff;color:#52455b;}
+.bloque-horario span {font-size:.75rem;}
+/* El mismo atributo que actualiza JavaScript determina qué horario se pinta como seleccionado. */
+.bloque-horario[aria-pressed=true] {background:#774f8e;color:#fff;box-shadow:0 0 0 2px #d6c4e2;}
+.bloque-horario:disabled {background:#f0eff1;color:#999;border-color:#ddd;}
+.pagina-agenda .contenido-panel {max-width:1450px;margin-inline:auto;width:100%;}
+.pagina-agenda h3 {font-size:1.05rem;}
+
+@media(max-width:575px){.resumen-contadores{grid-template-columns:repeat(2,minmax(0,1fr));}}
+
+.pagina-agenda .tarjeta-interna h2 {font-size:1.6rem;letter-spacing:normal;}
+
+.resumen-contadores a {transition:background .18s,border-color .18s,box-shadow .18s;}
+.resumen-contadores a:hover,.resumen-contadores a:focus-visible {background:#e9dff1;border-color:#9b7aaf;box-shadow:0 3px 12px #774f8e25;outline:2px solid #b89bca;outline-offset:2px;}
+.acciones-inicio-panel .btn {white-space:nowrap;}
+
+.aviso-administrador {padding:.85rem 1rem;border-left:3px solid #9678a8;background:#f0ebf4;color:#56495e;border-radius:.4rem;}
+.pagina-agenda .encabezado-panel .contenedor-encabezado-panel {max-width:1450px;margin:auto;}
+
+
+
+/* Barra compacta: marca a la izquierda, secciones al centro y cuenta a la derecha. */
+.barra-navegacion-sienra {min-height:var(--altura-cabecera);padding-block:.4rem;}
+.barra-navegacion-sienra>.container {max-width:none;gap:1rem;padding-inline:1.25rem;}
+.marca-y-panel {display:flex;align-items:center;gap:.7rem;}
+.barra-navegacion-sienra .navbar-brand {margin:0;}
+.barra-navegacion-sienra .logo-marca {width:2.6rem;height:2.6rem;flex-shrink:0;}
+.barra-navegacion-sienra .texto-marca {font-size:.58rem;}
+.barra-navegacion-sienra .texto-marca strong {font-size:1.05rem;}
+.barra-navegacion-sienra .enlace-panel-administrador {margin:0;padding:.4rem .55rem;font-size:.72rem;white-space:nowrap;}
+.barra-navegacion-sienra .nav-link {margin:0;font-size:.88rem;white-space:nowrap;}
+.barra-navegacion-sienra .acciones-cuenta,.barra-navegacion-sienra .grupo-navegacion {display:flex;align-items:center;gap:.45rem;}
+.barra-navegacion-sienra .grupo-perfil {padding-left:.65rem;border-left:1px solid #ffffff30;}
+.barra-navegacion-sienra .btn {padding:.45rem .65rem;font-size:.8rem;white-space:nowrap;}
+.accesos-bienvenida {max-width:650px;margin-inline:auto;}
+@media(min-width:1200px){
+ .barra-navegacion-sienra>.container {display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:1rem;}
+ .barra-navegacion-sienra #menu-principal {display:contents!important;}
+ .barra-navegacion-sienra .enlaces-institucionales {justify-content:center;margin:0;gap:.3rem;}
+ .barra-navegacion-sienra .acciones-cuenta {justify-self:end;}
+}
+@media(max-width:1199.98px){
+ .barra-navegacion-sienra #menu-principal {padding-block:1rem .4rem;}
+ .barra-navegacion-sienra .enlaces-institucionales {margin-bottom:.8rem;}
+ .barra-navegacion-sienra .acciones-cuenta {flex-wrap:wrap;gap:.8rem;}
+ .barra-navegacion-sienra .grupo-navegacion {flex-wrap:wrap;}
+}
+@media(max-width:575.98px){
+ .marca-y-panel {gap:.4rem;}
+ .barra-navegacion-sienra>.container {padding-inline:.8rem;gap:.5rem;}
+ .barra-navegacion-sienra .enlace-panel-administrador {font-size:.65rem;}
+ .barra-navegacion-sienra .acciones-cuenta {align-items:stretch;flex-direction:column;}
+ .barra-navegacion-sienra .grupo-perfil {border-left:0;border-top:1px solid #ffffff30;padding:.7rem 0 0;}
+}
+/* Horarios separados por sector; información de reserva en un único bloque. */
+.horarios-sectores {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;}
+.horario-sector {border:1px solid var(--borde-sienra);border-left:4px solid var(--violeta-sienra);border-radius:.8rem;padding:1rem 1.25rem;background:#fff;}
+.horario-sector h3 {font-size:1.1rem;margin-bottom:.6rem;}
+.horario-sector p {margin:0;}
+.organizacion-agenda {display:flex;flex-direction:column;gap:1.25rem;}
+.organizacion-agenda .tarjeta-interna {margin:0;}
+.reglas-agenda {background:var(--fondo-claro-sienra);border:1px solid var(--borde-sienra);}
+.reglas-agenda .regla-agenda {padding:1.2rem;background:white;border-radius:.8rem;border:1px solid var(--borde-sienra);height:100%;}
+.reglas-agenda h3 {color:var(--violeta-oscuro-sienra);font-weight:700;}
+.organizacion-agenda .aviso-prioridad {padding:1.5rem 2rem;border-left:4px solid var(--violeta-sienra);}
+@media(max-width:767px){.horarios-sectores{grid-template-columns:1fr;}}
+/* Recupera la cuadrícula de tienda sin cambiar el formulario de productos. */
+.cuadricula-productos {display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,17rem),1fr));gap:1.25rem;align-items:start;}
+.tarjeta-producto {display:flex;flex-direction:column;overflow:hidden;background:white;border:1px solid var(--borde-sienra);border-radius:1rem;box-shadow:0 .4rem 1.2rem #3b1f430f;}
+.imagen-producto {display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:1;object-fit:contain;background:var(--fondo-claro-sienra);font-size:3.5rem;}
+.cuerpo-producto {display:flex;flex:1;flex-direction:column;gap:.5rem;padding:1rem;}
+.cuerpo-producto p {max-height:4.8em;overflow:auto;}
+.precio-producto {font-size:1.3rem;font-weight:700;color:var(--violeta-sienra);}
+.miniatura-producto {display:inline-flex;align-items:center;justify-content:center;width:3rem;height:3rem;flex-shrink:0;object-fit:cover;border-radius:.6rem;background:var(--fondo-claro-sienra);}
+.selector-cantidad {display:inline-flex;align-items:center;overflow:hidden;border:1px solid var(--borde-sienra);border-radius:.6rem;background:white;}
+.selector-cantidad button {width:2.4rem;height:2.4rem;border:0;background:var(--fondo-claro-sienra);font-size:1.25rem;}
+.selector-cantidad input {width:3rem;border:0;text-align:center;}
+
+/* Separación suave entre tarjetas: el contraste viene del fondo y de la sombra. */
+.pagina-agenda {background:linear-gradient(135deg,#e6dfeb 0%,#eee4de 100%);}
+.pagina-agenda .tarjeta-interna,.pagina-agenda .tarjeta-producto {
+    background:#fff;border:0;box-shadow:0 5px 20px rgba(52,31,62,.12);
+}
+.pagina-agenda .row.g-4 {--bs-gutter-x:2rem;--bs-gutter-y:2rem;}
+.pagina-agenda .tarjeta-interna.mb-4 {margin-bottom:2rem!important;}
+.pagina-agenda .cuadricula-productos {gap:1.8rem;}
+.pagina-agenda .bloque-horario {background:#f5eff9;border-color:#cbb9d5;}
+.pagina-agenda .bloque-horario:disabled {background:#e9e7eb;border-color:transparent;color:#655e68;}
+.pagina-agenda .bloque-horario[aria-pressed="true"] {background:var(--violeta-sienra);color:#fff;}
+
+/* Accesos pequeños de cuenta, con iconos SVG y un aviso discreto de pendientes. */
+.boton-icono-cuenta {position:relative;display:inline-flex;align-items:center;justify-content:center;flex:0 0 42px;width:42px;height:42px;border:1px solid #ffffff60;border-radius:50%;color:#fff;text-decoration:none;}
+.boton-icono-cuenta:hover,.boton-icono-cuenta:focus-visible {background:#ffffff20;color:#fff;outline:2px solid #cda9d4;outline-offset:2px;}
+.punto-avisos {position:absolute;top:2px;right:2px;width:10px;height:10px;border-radius:50%;background:#ed4545;box-shadow:0 0 0 2px #302b33;}
+.punto-avisos[hidden] {display:none;}
+.menu-lateral-panel .separacion-menu-panel {margin-top:1.25rem;position:relative;}
+.menu-lateral-panel .separacion-menu-panel::before {content:"";position:absolute;left:0;right:0;top:-.9rem;height:1px;background:#d9cddd;}
+.pagina-cuenta .contenido-panel {margin-left:auto;margin-right:auto;max-width:1200px;width:100%;}
+.pagina-cuenta .estructura-panel {display:block;}
+.imagen-ubicacion {align-items:center;justify-content:center;text-align:center;}
+.imagen-ubicacion p {width:100%;text-align:center;}
+.tarjeta-bajas {margin-inline:auto;max-width:1050px!important;}
+.filtro-bajas {display:flex;flex-wrap:wrap;justify-content:center;gap:1rem;margin-bottom:1.8rem;}
+.filtro-bajas .form-select {width:min(100%,360px);}
+.pagina-bitacora {max-width:180px;overflow-wrap:anywhere;font-size:.85rem;color:#6a5e70;}
+.confirmacion-salida {min-height:100vh;display:grid;place-items:center;padding:1.5rem;}
+.confirmacion-salida .tarjeta-interna {max-width:580px;width:100%;}
+@media(min-width:1200px){.barra-navegacion-sienra>.container{grid-template-columns:auto minmax(0,1fr) auto;gap:1rem;}}
+.avisos-modulo {margin-bottom:1.8rem;padding:1.1rem 1.25rem;border-left:4px solid #a77727;border-radius:.7rem;background:#fff4db;color:#58421e;}
+.avisos-modulo h2 {font-size:1.1rem;margin-bottom:.6rem;}
+.avisos-modulo ul {margin-bottom:0;padding-left:1.2rem;}
+@media(max-width:575px){.acciones-encabezado-panel{flex-wrap:wrap;justify-content:flex-end;gap:.5rem;}.boton-icono-cuenta{width:38px;height:38px;flex-basis:38px;}}
+
+
+/* Ajustes de cuenta y confirmaciones, conservando los colores del sitio. */
+.inicial-cuenta {font-size:1rem;font-weight:700;line-height:1;}
+.barra-navegacion-sienra .servicios-online {gap:.3rem;}
+.barra-navegacion-sienra.navegacion-perfil>.container {display:flex;align-items:center;justify-content:space-between;}
+.navegacion-perfil .btn {padding:.4rem .65rem;line-height:1.3;}
+.recordatorio-agenda {padding:1rem 0;border-bottom:1px solid var(--borde-sienra);}
+.recordatorio-agenda:last-child {border-bottom:0;padding-bottom:0;}
+.recordatorio-agenda p {margin-bottom:.4rem;}
+.recordatorio-agenda form {margin-top:.6rem;}
+.recordatorio-leido {color:#655e68;}
+.dialogo-confirmacion {border:0;border-radius:1rem;padding:1.6rem;max-width:520px;width:calc(100% - 2rem);color:var(--texto-sienra,#352b3b);box-shadow:0 12px 45px #24182d40;}
+.dialogo-confirmacion::backdrop {background:#24182d99;}
+.dialogo-confirmacion h2 {font-size:1.35rem;color:var(--violeta-oscuro-sienra);margin-bottom:1rem;}
+.dialogo-confirmacion p {overflow-wrap:anywhere;}
+.dialogo-confirmacion .acciones-confirmacion {display:flex;gap:.75rem;justify-content:flex-end;flex-wrap:wrap;margin-top:1.4rem;}
+
+#avisos-agenda summary {font-size:1.1rem;font-weight:700;color:var(--violeta-oscuro-sienra);cursor:pointer;}
+.lista-recordatorios-agenda {max-height:28rem;overflow-y:auto;margin-top:.8rem;padding-right:.5rem;}
+
+/* Cabeceras coherentes: trabajo a la izquierda y cierre al final de la derecha. */
+.marca-y-panel {flex-shrink:0;}
+.marca-y-panel .marca-sienra {text-decoration:none;}
+.encabezado-panel .marca-y-panel .enlace-panel-administrador {margin:0;padding:.4rem .55rem;font-size:.75rem;white-space:nowrap;}
+.acciones-sesion {display:inline-flex;align-items:center;gap:.45rem;padding-left:.7rem;margin-left:.15rem;border-left:1px solid #ffffff55;white-space:nowrap;flex-shrink:0;}
+.pagina-confirmar-salida .confirmacion-salida {padding-top:7.25rem;}
+.recuperacion-con-cuenta main {margin-top:5.75rem;}
+.barra-navegacion-sienra .grupo-perfil {border-left:0;padding-left:0;}
+.navegacion-perfil .marca-y-panel {margin-right:auto;}
+@media(max-width:1199.98px) {
+    .barra-navegacion-sienra .acciones-cuenta {width:100%;justify-content:flex-end;}
+    .barra-navegacion-sienra .grupo-perfil {margin-left:auto;justify-content:flex-end;}
+}
+@media(max-width:991.98px) {
+    .contenedor-encabezado-panel {flex-wrap:wrap;gap:1rem;padding:.6rem 1rem;}
+    .acciones-encabezado-panel {margin-left:auto;justify-content:flex-end;gap:.45rem;}
+    .acciones-encabezado-panel .btn {font-size:.8rem;padding:.45rem .6rem;}
+    .acciones-encabezado-panel .boton-icono-cuenta {width:38px;height:38px;flex-basis:38px;}
+    .marca-y-panel {max-width:100%;}
+}
+@media(max-width:575.98px) {
+    .marca-y-panel {gap:.4rem;}
+    .encabezado-panel .marca-y-panel .enlace-panel-administrador {font-size:.65rem;}
+    .acciones-sesion {gap:.35rem;padding-left:.5rem;}
+    .navegacion-perfil>.container>div:last-child {margin-left:auto;justify-content:flex-end;}
+}
+
+/* Botones internos con las mismas medidas compactas que la barra de Inicio. */
+.encabezado-panel .btn {padding:.45rem .65rem;font-size:.8rem;line-height:1.5;white-space:nowrap;}
+.encabezado-panel .texto-marca {font-size:.58rem;}
+.encabezado-panel .texto-marca strong {font-size:1.05rem;}
+.acciones-sesion.sin-separador {border-left:0;padding-left:0;margin-left:0;}
+.filtro-visitas-agenda {display:flex;align-items:flex-end;flex-wrap:wrap;gap:.75rem;margin-bottom:1rem;}
+.filtro-visitas-agenda select {min-width:220px;max-width:100%;}
+/* Una cabecera pequeña no necesita dejar el espacio reservado por la anterior. */
+.recuperacion-con-cuenta main {margin-top:var(--altura-cabecera);}

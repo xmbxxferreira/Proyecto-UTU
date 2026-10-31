@@ -1,4 +1,7 @@
 <?php
+// Comentarios de estudio: entrega 24/10/2026.
+// Las áreas y sus enlaces se definen de forma fija, sin aceptar rutas libres del visitante.
+
 
 // Agrupa las funciones existentes sin cambiar sus tablas ni sus formularios.
 $areasPanel = [
@@ -33,6 +36,8 @@ $areasPanel = [
         "secciones" => ["facturas"]
     ]
 ];
+
+$areasPanel = array_replace(array_flip(["cuentas", "pacientes", "vacunas", "inventario", "atencion", "facturacion"]), $areasPanel);
 
 // Los nombres y enlaces se reutilizan en el menú, el inicio y los listados.
 $seccionesPanel = [
@@ -71,7 +76,7 @@ $seccionesPanel = [
     "servicios" => [
         "nombre" => "Servicios realizados",
         "pagina" => "servicios.php",
-        "descripcion" => "Consultas, cirugías, guardería y acicalamiento asociados a una cita.",
+        "descripcion" => "Consultas, cirugías, guardería y acicalamiento, con o sin cita previa.",
         "tabla" => "servicio",
         "alta" => "servicios.php?nuevo=1",
         "boton" => "Agregar servicio"
@@ -87,7 +92,7 @@ $seccionesPanel = [
     "lotes_vacunas" => [
         "nombre" => "Lotes de vacunas",
         "pagina" => "lotes_vacunas.php",
-        "descripcion" => "Número de lote y vencimiento de una vacuna del catálogo.",
+        "descripcion" => "Partida identificada por su número, proveedor y vencimiento.",
         "tabla" => "lote_vacuna",
         "alta" => "lotes_vacunas.php?nuevo=1",
         "boton" => "Agregar lote de vacuna"
@@ -134,6 +139,33 @@ $seccionesPanel = [
     ]
 ];
 
+// Las funciones nuevas conservan el menú y la estructura del panel.
+$seccionesPanel += [
+    "credenciales" => ["nombre"=>"Credenciales", "pagina"=>"credenciales.php", "descripcion"=>"Credenciales", "tabla"=>"login", "alta"=>"", "boton"=>""],
+    "bajas" => ["nombre"=>"Registros dados de baja", "pagina"=>"bajas.php", "descripcion"=>"Registros dados de baja", "tabla"=>"usuario", "alta"=>"", "boton"=>""],
+    "bitacora" => ["nombre"=>"Bitácora", "pagina"=>"bitacora.php", "descripcion"=>"Bitácora", "tabla"=>"bitacora", "alta"=>"", "boton"=>""],
+    "avisos" => ["nombre"=>"Mis avisos", "pagina"=>"avisos.php", "descripcion"=>"Mis avisos", "tabla"=>"notificacion", "alta"=>"", "boton"=>""],
+    "llegadas" => ["nombre"=>"Sala de espera", "pagina"=>"llegadas.php", "descripcion"=>"Sala de espera", "tabla"=>"cita", "alta"=>"", "boton"=>""],
+    "mi_clinica" => ["nombre"=>"Mis mascotas y atenciones", "pagina"=>"mi_clinica.php", "descripcion"=>"Mis mascotas y atenciones", "tabla"=>"mascota", "alta"=>"", "boton"=>""],
+    "reportes" => ["nombre"=>"Reportes", "pagina"=>"reportes.php", "descripcion"=>"Reportes de ventas", "tabla"=>"factura", "alta"=>"", "boton"=>""],
+    "movimientos" => ["nombre"=>"Movimientos de stock", "pagina"=>"movimientos.php", "descripcion"=>"Movimientos de stock", "tabla"=>"movimiento_stock", "alta"=>"", "boton"=>""],
+    "respaldos" => ["nombre"=>"Respaldos y restauración", "pagina"=>"respaldos.php", "descripcion"=>"Respaldos y restauración", "tabla"=>"version_esquema", "alta"=>"", "boton"=>""],
+    "sistema" => ["nombre"=>"Estado del sistema", "pagina"=>"sistema.php", "descripcion"=>"Estado del sistema", "tabla"=>"tarea_programada", "alta"=>"", "boton"=>""],
+];
+$areasPanel["cuentas"]["secciones"][]="credenciales";
+$areasPanel["atencion"]["secciones"][]="llegadas";
+$areasPanel["facturacion"]["secciones"][]="reportes";
+$areasPanel["inventario"]["secciones"][]="movimientos";
+// Los avisos y el portal del cliente se abren desde la cabecera, no desde el menú de trabajo.
+$areasPanel["administracion"]=["nombre"=>"Administración del sistema", "secciones"=>["bajas","bitacora","respaldos","sistema"]];
+
+if (isset($rolPanel)) {
+    foreach ($areasPanel as $clave => &$area) {
+        $area["secciones"] = array_values(array_filter($area["secciones"], fn($seccion) => tienePermiso($rolPanel, $seccion)));
+        if (!$area["secciones"]) unset($areasPanel[$clave]);
+    }
+    unset($area);
+}
 $areaActualPanel = "";
 $nombreAreaPanel = "Administración";
 $datosSeccionPanel = $seccionesPanel[$seccionPanel] ?? null;
